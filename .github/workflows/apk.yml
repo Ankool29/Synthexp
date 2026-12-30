@@ -27,6 +27,7 @@ jobs:
           python3 -m venv /tmp/outils && /tmp/outils/bin/pip install -q pillow ziglang==0.17.1
           export ZIG=/tmp/outils/bin/python PATH=/tmp/outils/bin:$PATH
           sh mpc/construire.sh
+          SDK=$PWD/mpc/.sdk sh mpc/essai-dessin/construire.sh  # provisoire
           cp mpc/.sdk/plugins/FormeMatiere/build/preview/TUI-*.png .
       - name: Construction de l'APK
         run: |
@@ -61,4 +62,4 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest forme-et-matiere.apk forme-et-matiere-mpc.zip --title "Dernière version (${GITHUB_SHA::7})" --notes "forme-et-matiere.apk : application Android. forme-et-matiere-mpc.zip : plugin pour MPC (OS 3.10.1 ou plus). Construit automatiquement à chaque mise à jour."
+          gh release create latest forme-et-matiere.apk forme-et-matiere-mpc.zip essai-dessin-mpc.zip --title "Dernière version (${GITHUB_SHA::7})" --notes "forme-et-matiere.apk : application Android. forme-et-matiere-mpc.zip : plugin pour MPC (OS 3.10.1 ou plus). Construit automatiquement à chaque mise à jour."
