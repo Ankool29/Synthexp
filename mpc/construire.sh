@@ -19,7 +19,7 @@ python3 - "$P" <<'PY'
 import json, re, sys
 s = open("mpc/src/FormeMatiere.cpp", encoding="utf8").read()
 noms = re.findall(r'(?:pc|Param)\("\w+", "([^"]+)"', s)
-c = [dict(param=n, widget="switch" if n == "HASARD" else "knob") for n in noms]
+c = [dict(param=n, widget="switch" if n in ("HASARD", "EFFACER", "ANNULER") else "knob") for n in noms]
 json.dump(dict(pages=[dict(name="P%d" % (k // 16 + 1), controls=c[k:k + 16]) for k in range(0, len(c), 16)]), open(sys.argv[1] + "/ui.json", "w"))
 PY
 cd "$SDK"

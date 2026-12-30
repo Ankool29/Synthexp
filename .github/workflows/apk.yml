@@ -22,12 +22,15 @@ jobs:
           g++ -O2 -std=c++17 -Wno-psabi -o /tmp/moteur tests-mpc/moteur.cpp
           /tmp/moteur mpc/objets.bin
           node tests-mpc/comparer.cjs /tmp/moteur mpc/objets.bin
+          g++ -O2 -std=c++17 -Wno-psabi -o /tmp/dessin tests-mpc/dessin.cpp
+          node tests-mpc/dessin.cjs /tmp/dessin mpc/objets.bin
       - name: Plugin MPC (SDK officiel d'Akai)
         run: |
           python3 -m venv /tmp/outils && /tmp/outils/bin/pip install -q pillow ziglang==0.17.1
           export ZIG=/tmp/outils/bin/python PATH=/tmp/outils/bin:$PATH
           sh mpc/construire.sh
-          SDK=$PWD/mpc/.sdk sh mpc/essai-dessin/construire.sh  # provisoire
+          g++ -std=c++17 -Impc/.sdk/framework -o /tmp/doigt tests-mpc/doigt.cpp -ldl
+          /tmp/doigt $PWD/mpc/.sdk/plugins/FormeMatiere/build/native/formematiere.so
           cp mpc/.sdk/plugins/FormeMatiere/build/preview/TUI-*.png .
       - name: Construction de l'APK
         run: |
@@ -62,4 +65,4 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest forme-et-matiere.apk forme-et-matiere-mpc.zip essai-dessin-mpc.zip --title "Dernière version (${GITHUB_SHA::7})" --notes "forme-et-matiere.apk : application Android. forme-et-matiere-mpc.zip : plugin pour MPC (OS 3.10.1 ou plus). Construit automatiquement à chaque mise à jour."
+          gh release create latest forme-et-matiere.apk forme-et-matiere-mpc.zip --title "Dernière version (${GITHUB_SHA::7})" --notes "forme-et-matiere.apk : application Android. forme-et-matiere-mpc.zip : plugin pour MPC (OS 3.10.1 ou plus). Construit automatiquement à chaque mise à jour."

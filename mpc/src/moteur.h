@@ -57,6 +57,8 @@ struct Reglages {
     int forme = 2, volume = 0, matiere = 1;
     float taille = .2f, epaisseur = .003f, sus = 1, tension = 1500, fut = .2f;  // mètres, mètres, x, N/m, mètres
     bool contact = false;                                                        // micro de contact, sinon dans l'air
+    const uint8_t* dessin = nullptr;                                             // table d'une forme dessinée, à la place de [forme]
+    float finesse = .012f;                                                       // épaisseur / taille pour laquelle elle a été calculée
 };
 
 /** Un objet à sa taille réelle. Les modes gardent leur rang : la métamorphose passe de l'un à l'autre rang par rang. */
@@ -79,7 +81,7 @@ public:
 
     void construire(Objet& o, const Reglages& R, int matiere) const {
         o.n = 0;
-        if (!donnees) return;
+        if (!donnees && !R.dessin) return;
         const Matiere& m = MATIERES[matiere];
         if (R.volume == PEAU) return peau(o, R, m);
         const float L = R.taille, h = R.volume == PLEIN ? .1f : std::min(R.epaisseur, .12f * L), nu21 = m.nu * m.E2 / m.E1, den = 1 - m.nu * nu21, G = m.G > 0 ? m.G : m.E1 / (2 * (1 + m.nu));
@@ -87,18 +89,18 @@ public:
         static const float FIN[3] = {.003f, .012f, .045f};
         int i0 = 0, i1 = 0;
         float u = 0;
-        if (coque) {
+        if (coque && !R.dessin) {
             const float t = std::min(std::max(h / L, FIN[0]), FIN[2]);
             i0 = t < FIN[1] ? 0 : 1;
             i1 = i0 + 1;
             u = std::log(t / FIN[i0]) / std::log(FIN[i1] / FIN[i0]);
         }
-        const uint8_t *A = objet(R.forme, R.volume, m.famille, i0), *B = objet(R.forme, R.volume, m.famille, i1), *P = u < .5f ? A : B;
+        const uint8_t *A = R.dessin ? R.dessin : objet(R.forme, R.volume, m.famille, i0), *B = R.dessin ? R.dessin : objet(R.forme, R.volume, m.famille, i1), *P = u < .5f ? A : B;
         const int n = std::min(entier(A), entier(B));
         const float Dd = std::sqrt(m.E1 * h * h / (12 * den * m.rho)), c0 = std::sqrt(m.E1 / m.rho) / L;
         const float fc = AIR_C * AIR_C / (2 * PI * h * std::sqrt(m.E1 / (12 * (plaque ? den : 1.f) * m.rho)));
         // Hors des trois finesses calculées, une coque très mince ou très épaisse garde sa géométrie : on corrige par la flexion
-        const float hors = coque ? (h / L > FIN[2] ? h / L / FIN[2] : h / L < FIN[0] ? std::sqrt(h / L / FIN[0]) : 1.f) : 1.f;
+        const float hors = R.dessin ? 1.f : coque ? (h / L > FIN[2] ? h / L / FIN[2] : h / L < FIN[0] ? std::sqrt(h / L / FIN[0]) : 1.f) : 1.f;
         for (int k = 0; k < n; ++k) {
             const uint8_t *a = A + 8 + k * OCT, *b = B + 8 + k * OCT, *p = P + 8 + k * OCT;
             float lam = std::max(reel(a), 1e-12f), w;
@@ -134,7 +136,7 @@ private:
     }
 
     void peau(Objet& o, const Reglages& R, const Matiere& m) const {
-        const uint8_t* A = objet(R.forme, PEAU, 0, 0);
+        const uint8_t* A = R.dessin ? R.dessin : objet(R.forme, PEAU, 0, 0);
         const int n = entier(A);
         const float L = R.taille, h = R.epaisseur, d = R.fut, sig = m.rho * h, aire = reel(A + 4), nu21 = m.nu * m.E2 / m.E1;
         const float D = std::sqrt(m.E1 * m.E2) * h * h * h / (12 * (1 - m.nu * nu21));

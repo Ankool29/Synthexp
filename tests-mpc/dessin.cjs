@@ -1,0 +1,18 @@
+// Le dessin calculé par la MPC contre l'app : mêmes silhouettes, mêmes modes ? Puis des dessins difficiles, qui ne doivent jamais planter.
+const {spawnSync} = require('child_process'), fs = require('fs'), o = require('../mpc/objets.cjs'), [,, bin, donnees] = process.argv, D = fs.readFileSync(donnees), M = {verre:3, bronze:1, palissandre:8, epicea:9, peau:11};
+const T = 8+96*56+192, modes = b => Array.from({length:b.readUInt32LE(0)}, (_, k) => b.readFloatLE(8+56*k)), force = b => modes(b).map((_, k) => { let s = 0; for (let j = 0; j < 16; j++) s += (b.readInt8(8+56*k+16+j)/127*b.readFloatLE(8+56*k+4))**2; return Math.sqrt(s/16); });
+const oreille = b => modes(b).map((_, k) => { let s = 0; for (let j = 0; j < 24; j++) s += b.readInt8(8+56*k+32+j)**4/127**4; return b.readFloatLE(8+56*k+8)*Math.sqrt(s/24); });
+const med = l => l.slice().sort((a, b) => a-b)[l.length>>1], rapport = (a, b) => med(a.map((v, i) => v/b[i]).filter(Number.isFinite)); let pire = 0, temps = {};
+const lancer = (al, W, H, v, m, t, op) => { fs.writeFileSync('/tmp/m.raw', al); const r = spawnSync(bin, ['/tmp/m.raw', W, H, v, m, t, op, '/tmp/t.bin']); return {code:r.status, signal:r.signal, ms:+r.stdout.toString()}; };
+o.TACHES.forEach(([f, v, m, t], i) => { if (!(['Disque','Barre','Goutte','Anneau','Cloche','Eclat','Spirale'].includes(f) && (m === 'bronze' || m === 'peau' || (m === 'palissandre' && f === 'Barre')) && (!t || t === .012))) return;
+  const ref = D.subarray(i*T, (i+1)*T), al = o.masque(o.FORMES[f]), r = lancer(al, 256, 256, o.VOLUMES.indexOf(v), M[m], t, f === 'Cloche' ? .02 : .4); if (r.code) { console.log(f, v, 'ECHEC', r); pire = 1e9; return; }
+  const b = fs.readFileSync('/tmp/t.bin'), A = modes(ref), B = modes(b), n = Math.min(A.length, B.length), c = A.slice(0, n).map((a, k) => Math.abs(600*Math.log2(B[k]/a))); (temps[v] ||= []).push(r.ms);
+  const e40 = med(c.slice(0, 40)), e = med(c); console.log(`${f} ${v} ${m}`.padEnd(26), 'modes', B.length, '| écart médian', e40.toFixed(0), 'cents (40 premiers),', e.toFixed(0), 'en tout | frappe x', rapport(force(b).slice(0, n), force(ref)).toFixed(2), 'écoute x', rapport(oreille(b).slice(0, n), oreille(ref)).toFixed(2), '|', r.ms, 'ms'); if (f !== 'Spirale') pire = Math.max(pire, e40); });
+for (const v in temps) console.log(v, 'temps médian ici', med(temps[v]), 'ms');
+let g = 5; const alea = () => (g = g*16807%2147483647)/2147483647, W = 240, H = 160, codes = {};
+for (let k = 0; k < 90; k++) { const al = new Uint8Array(W*H), n = 3+Math.floor(alea()*9), p = Array.from({length:n}, () => [alea()*W, alea()*H]), fil = k%3 === 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let d = false; if (fil) for (let i = 1; i < n; i++) { const [a, b] = [p[i-1], p[i]], dx = b[0]-a[0], dy = b[1]-a[1], u = Math.max(0, Math.min(1, ((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy+1e-9))); if (Math.hypot(x-a[0]-u*dx, y-a[1]-u*dy) < 6) d = true; }
+    else for (let i = 0, j = n-1; i < n; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0]) d = !d; if (d) al[y*W+x] = 255; }
+  const r = lancer(al, W, H, k%6, [1, 9, 3][k%3], .01, .4), q = r.signal || r.code; codes[q] = (codes[q] || 0)+1; if (r.signal || r.code > 1) { console.log('PLANTAGE', k, r); pire = 1e9; }
+  if (!r.code) { const b = fs.readFileSync('/tmp/t.bin'); if (![...modes(b), ...force(b), ...oreille(b)].every(Number.isFinite)) { console.log('valeur folle', k); pire = 1e9; } } }
+console.log('dessins au hasard, 0 = calculé, 1 = refusé :', codes); if (pire > 90) { console.error('Trop loin de l’app : '+pire); process.exit(1); }

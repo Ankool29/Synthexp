@@ -3,13 +3,15 @@
 // Trajet du son : maillet ou frottement > 16 à 96 résonances de l'objet (stéréo) > timbre (peaux) > volume > limiteur doux.
 // Les résonances viennent de Content/objets.bin, calculé par objets.cjs avec le moteur de l'app ; moteur.h les met à l'échelle.
 #include "../../../framework/mpc_plugin.h"
+#include "dessin.h"
 #include "moteur.h"
+#include "atelier.h"
 
 #include <memory>
 
 namespace {
 
-const std::vector<std::string> FORMES = {"Disque", "Barre", "Goutte", "Etoile", "Anneau", "Diapason", "Spirale", "Eclat", "Cloche", "Bol"};
+const std::vector<std::string> FORMES = {"Disque", "Barre", "Goutte", "Etoile", "Anneau", "Diapason", "Spirale", "Eclat", "Cloche", "Bol", "Dessin"};
 const std::vector<std::string> CORPS = {"Plaque", "Gong", "Bombe", "Tourne", "Plein", "Peau"};
 const std::vector<std::string> MATS = {"Acier", "Bronze", "Alu", "Verre", "Ceramique", "Granit", "Ardoise", "Glace", "Palissandre", "Epicea", "Plexi", "Peau", "Mylar", "Caoutchouc"};
 enum { ACIER, BRONZE, ALU, VERRE, CERAMIQUE, GRANIT, ARDOISE, GLACE, PALISSANDRE, EPICEA, PLEXI, CUIR, MYLAR, CAOUTCHOUC };
@@ -18,7 +20,8 @@ constexpr int PAD_1 = 36;  // do du premier pad de la banque A
 
 // Ne jamais changer l'ordre ni les identifiants : les projets enregistrés en dépendent. Ajouter à la fin.
 enum { VOLUME, FORME, CORPS_, MATIERE, TAILLE, EPAISSEUR, MAILLET, RESONANCE, POINT, VARIATION, GESTE, MICRO, PADS, RELACHE, ACCORD, ECLOSION, MODES,
-       TENSION, FUT, CHUTE, TIMBRE, VERS, TIENT, BOUCLE, DEBUT, DUREE, TAILLE_FIN, FISSURE, NB_SON, HASARD = NB_SON, NB };
+       TENSION, FUT, CHUTE, TIMBRE, VERS, TIENT, BOUCLE, DEBUT, DUREE, TAILLE_FIN, FISSURE, NB_SON, HASARD = NB_SON,
+       OUTIL, DOIGT_X, DOIGT_Y, EFFACER, ANNULER, ETAT, BLOCS, NB = BLOCS + dessin::NB_BLOCS };
 
 struct Reglage { int p; float v; };
 struct Usine { const char* nom; std::vector<Reglage> r; };
@@ -75,6 +78,13 @@ public:
         pc("fissure", "FISSURE", 0);
         const int son = numParams();
         addParam(boolParam("hasard", "HASARD", false));  // hors des presets
+        addParam(choiceParam("outil", "OUTIL", {"Nouvelle", "Ajouter", "Fil", "Percer"}));
+        addParam(floatParam("doigtx", "DOIGT X", 0, 1, .5f));
+        addParam(floatParam("doigty", "DOIGT Y", 0, 1, .5f));
+        addParam(boolParam("effacer", "EFFACER", false));
+        addParam(boolParam("annuler", "ANNULER", false));
+        addParam(choiceParam("etat", "ETAT", {"Trace une forme", "Calcul en cours", "Prete", "Trop petite"}));
+        for (int b = 0; b < dessin::NB_BLOCS; ++b) addParam(intParam(("b" + std::to_string(b)).c_str(), ("BLOC " + std::to_string(b)).c_str(), 0, 63, 0));
         for (const Usine& u : presetsUsine) {
             std::vector<float> v((size_t)son);
             for (int i = 0; i < son; ++i) v[(size_t)i] = param(i).def;
@@ -88,11 +98,19 @@ public:
     void prepare(double, int) override {}
     void reset() override {
         orchestre.couper();
-        sale = true;
+        planche.recharger();  // un projet vient peut-être d'apporter son dessin
+        planche.oublierDoigt(get(DOIGT_X), get(DOIGT_Y));
+        sale = verifier = true;
     }
     void parameterChanged(int i, float) override {
-        if (i != VOLUME) sale.store(true, std::memory_order_release);  // la MPC bouscule le paramètre 0 à chaque chargement
+        if (i == DOIGT_X || i == DOIGT_Y) planche.bouge.store(true, std::memory_order_release);
+        if (i == VOLUME || i >= NB_SON) return;  // la MPC bouscule le paramètre 0 à chaque chargement
+        sale.store(true, std::memory_order_release);
+        verifier.store(true, std::memory_order_release);
     }
+
+    void saveExtraState(std::vector<uint8_t>& o) override { planche.enregistrer(o); }
+    void loadExtraState(const uint8_t* d, size_t n) override { planche.lire(d, n); }
 
     bool formatValue(int i, float x, std::string& s) override {
         char t[40] = {};
@@ -123,6 +141,7 @@ public:
 
     void process(mpc::ProcessContext& c) override {
         if (getBool(HASARD)) tirer();
+        dessiner((float)c.numFrames / (float)c.sampleRate);
         const float v = get(VOLUME) / 100, but = v * v * 2;
         float *G = c.outputs[0], *D = c.outputs[c.numOutputs > 1 ? 1 : 0];
         int fait = 0;
@@ -182,6 +201,12 @@ private:
         fm::Reglages r;
         r.forme = getInt(FORME);
         r.volume = getInt(CORPS_);
+        const bool dessinee = r.forme == fm::NB_FORMES;
+        const dessin::Table *T = dessinee ? planche.table(0) : nullptr, *U = dessinee ? planche.table(1) : nullptr;
+        if (T) {  // tant que le nouveau calcul n'est pas fini, on joue l'ancien, avec le corps pour lequel il a été fait
+            r.volume = T->cle.corps;
+            r.dessin = T->octets;
+        } else if (dessinee) r.forme = 2;
         const bool peau = r.volume == fm::PEAU;
         r.taille = expo(get(TAILLE), .03f, 2);
         r.epaisseur = peau ? expo(get(EPAISSEUR), .00005f, .002f) : expo(get(EPAISSEUR), .0005f, .05f);
@@ -211,8 +236,41 @@ private:
             const float d = get(DEBUT) / 100;
             coup.debut = 2 * d * d;
             coup.duree = expo(get(DUREE), .05f, 8);
+            if (T && U && U->cle.corps == r.volume && fm::MATIERES[vers >= 2 ? vers - 2 : mat].famille == U->cle.famille) r.dessin = U->octets;
             atelier.construire(B, r, vers >= 2 ? vers - 2 : mat);
         }
+    }
+
+    /** Le doigt, les boutons de l'écran DESSIN, la grille, et les calculs à demander au fil d'à côté. */
+    void dessiner(float dt) {
+        if (getBool(EFFACER)) { changer(EFFACER, 0); planche.effacer(); }
+        if (getBool(ANNULER)) { changer(ANNULER, 0); planche.annuler(); }
+        const bool termine = planche.avancer(dt, get(DOIGT_X), get(DOIGT_Y), getInt(OUTIL));
+        if (termine) {
+            if (getInt(FORME) != fm::NB_FORMES && planche.pleine()) changer(FORME, (float)fm::NB_FORMES);
+            demander();
+        }
+        for (int envois = 0, k = 0; k < dessin::NB_BLOCS && envois < 8 && !planche.intacte(); ++k) {
+            const int b = tour = (tour + 1) % dessin::NB_BLOCS, v = planche.bloc(b);
+            if (getInt(BLOCS + b) != v) { changer(BLOCS + b, (float)v); ++envois; }
+        }
+        if (planche.recolter()) { sale = true; verifier = true; }
+        if (verifier.exchange(false, std::memory_order_acquire)) attente = .2f;  // un bouton qu'on tourne : on attend qu'il s'arrête
+        if (attente > 0 && (attente -= dt) <= 0) demander();
+        const int e = planche.etat();
+        if (getInt(ETAT) != e) changer(ETAT, (float)e);
+    }
+    void demander() {
+        const int mat = getInt(MATIERE), vers = getInt(VERS), corps = getInt(CORPS_);
+        const bool coque = corps == fm::GONG || corps == fm::BOMBE || corps == fm::TOURNE;
+        dessin::Cle c;
+        c.corps = corps;
+        c.matiere = mat;
+        c.famille = corps == fm::PEAU ? 0 : fm::MATIERES[mat].famille;
+        c.finesse = coque ? std::min(.12f, std::max(.0015f, expo(get(EPAISSEUR), .0005f, .05f) / expo(get(TAILLE), .03f, 2))) : 0;
+        dessin::Cle d = c;
+        if (vers >= 2 && corps != fm::PEAU) { d.matiere = vers - 2; d.famille = fm::MATIERES[vers - 2].famille; }
+        planche.vouloir(c, d, getInt(FORME) == fm::NB_FORMES);
     }
 
     void changer(int i, float x) { set(i, x); notifyHostParameterChanged(i); }
@@ -250,7 +308,10 @@ private:
     fm::Orchestre orchestre;
     fm::Objet A, B;
     fm::Coup coup;
-    std::atomic<bool> sale{true};
+    std::atomic<bool> sale{true}, verifier{true};
+    dessin::Planche planche;
+    float attente = 0;
+    int tour = 0;
     uint32_t numero = 0;
     float gain = .5f;
 };

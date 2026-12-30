@@ -204,7 +204,7 @@ MATS = [("Acier", "eef3f6", "b9c5cd", "75858f", "metal"), ("Bronze", "f7cf85", "
         ("Ardoise", "5d6a76", "43505b", "2a343d", "strate"), ("Glace", "ffffff", "d5f0fb", "a3d6ee", "verre"), ("Palissandre", "7d4128", "5a2a18", "34140a", "bois"),
         ("Épicéa", "f6dba4", "e7c07a", "c08e42", "bois"), ("Plexi", "ffd3dc", "ff8fa5", "d94e6b", "verre"), ("Peau", "fbeeda", "ecd3ad", "c69d6c", "peau"),
         ("Mylar", "ffffff", "eceef2", "c9ccd6", "verre"), ("Caoutchouc", "4a4a4a", "2e2e2e", "171717", "peau")]
-FORMES = ["Disque", "Barre", "Goutte", "Étoile", "Anneau", "Diapason", "Spirale", "Éclat", "Cloche", "Bol"]
+FORMES = ["Disque", "Barre", "Goutte", "Étoile", "Anneau", "Diapason", "Spirale", "Éclat", "Cloche", "Bol", "Dessin"]
 CORPS = ["Plaque", "Gong", "Bombé", "Tourné", "Plein", "Peau"]
 rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 melange = lambda a, b, q: tuple(int(x + (y - x) * q) for x, y in zip(a, b))
@@ -299,9 +299,19 @@ def vignettes(param, cases, x, y, colonnes, w, h, ecart, dessiner, prefixe):
     return W_
 
 
+def crayon(d, x, y, c):
+    u = lambda l: [((x + a) * S, (y + b) * S) for a, b in l]
+    d.polygon(u([(-22, 10), (12, -24), (24, -12), (-10, 22)]), fill=c)
+    d.polygon(u([(-25, 13), (-13, 25), (-32, 32)]), fill=CLAIR)
+
+
 def v_forme(d, i, choisie, im):
-    silhouette(d, DESSINS[i], (134 - 84) / 2, 6, 84, CORAIL if choisie else (196, 192, 201), (66, 72, 82) if choisie else (30, 33, 38))
-    texte(d, 67, 108, FORMES[i], 22, CLAIR, choisie)
+    c = CORAIL if choisie else (196, 192, 201)
+    if i < len(DESSINS):
+        silhouette(d, DESSINS[i], (112 - 84) / 2, 6, 84, c, (66, 72, 82) if choisie else (30, 33, 38))
+    else:
+        crayon(d, 56, 48, c)
+    texte(d, 56, 108, FORMES[i], 22, CLAIR, choisie)
 
 
 def v_corps(d, i, choisie, im):
@@ -361,7 +371,7 @@ def page(nom, touche, haut, bas):
 
 nouvel_ecran("OBJET", [["FORME", "CORPS", "MATIERE", None]], 0)
 texte(df, 14, 20, "FORME", 24, CORAIL, True, "lm")
-vignettes("FORME", FORMES, 10, 38, 5, 134, 126, 6, v_forme, "forme")
+vignettes("FORME", FORMES, 10, 38, 6, 112, 126, 6, v_forme, "forme")
 texte(df, 728, 20, "CORPS", 24, CORAIL, True, "lm")
 vignettes("CORPS", CORPS, 724, 38, 3, 172, 126, 6, v_corps, "corps")
 texte(df, 14, 322, "MATIÈRE", 24, CORAIL, True, "lm")
@@ -377,16 +387,54 @@ texte(df, 1165, 560, "AU HASARD", 28, CLAIR, True)
 definitions["hasard"] = composant([("Mouse Down", "Toggle Switch", "")], [cadre_focus(r_[2], r_[3])])
 poser("HASARD", "hasard", r_)
 
-page("FRAPPE", 1, [("L'OBJET", "ambre", ["TAILLE", "EPAISSEUR", "RESONANCE", "ECLOSION"]), ("LE COUP", "corail", ["MAILLET", "POINT", "VARIATION", ("GESTE", ["Frapper", "Frotter"])])],
+# --- Dessin : la grille est faite de blocs de 3 x 2 carreaux, une image par combinaison ; un pavé tactile invisible la recouvre
+T_, X0, Y0 = 28, 16, 34
+bande = Image.new("RGB", (3 * T_, 2 * T_ * 64), (15, 17, 20))
+d_ = ImageDraw.Draw(bande)
+for v_ in range(64):
+    for j_ in range(6):
+        x_, y_ = j_ % 3 * T_, v_ * 2 * T_ + j_ // 3 * T_
+        d_.rectangle([x_ + 1, y_ + 1, x_ + T_ - 2, y_ + T_ - 2], fill=CORAIL if v_ >> j_ & 1 else (32, 35, 41))
+bande.save(os.path.join(skins, "carreaux.png"), optimize=True)
+im_ = Image.new("RGBA", (44 * S, 44 * S))
+ImageDraw.Draw(im_).ellipse([4 * S, 4 * S, 40 * S, 40 * S], outline=CLAIR, width=4 * S)
+im_.resize((44, 44), Image.LANCZOS).save(os.path.join(skins, "doigt.png"))
+ETATS = [("Trace une forme au doigt", GRIS), ("Calcul en cours…", COULEURS["ambre"]), ("Prête : joue les pads", COULEURS["vert"]), ("Trop petite : trace plus grand", CORAIL)]
+im_ = Image.new("RGB", (376 * S, 56 * 4 * S), (30, 33, 38))
+for k, (t, c) in enumerate(ETATS):
+    texte(ImageDraw.Draw(im_), 188, 28 + 56 * k, t, 26, c, True)
+im_.resize((376, 224), Image.LANCZOS).save(os.path.join(skins, "etats.png"))
+filmstrip = lambda nom, n, w, h: composant([], [entree(nom, "Image", {"version": 2, "imageType": "FilmStrip", "colour": "0", "image": nom + ".png", "numFrames": n, "handleName": "Data"}, (0, 0, w, h))])
+definitions["bloc"] = filmstrip("carreaux", 64, 3 * T_, 2 * T_)
+definitions["bloc"]["ignoreMousePresses"] = True  # le toucher va au pavé posé par-dessus
+definitions["etat"] = filmstrip("etats", 4, 376, 56)
+definitions["bouton"] = composant([("Mouse Down", "Toggle Switch", "")], [cadre_focus(196, 100)])
+nouvel_ecran("DESSIN", [["OUTIL", None, None, None]], 1)
+texte(df, X0, 17, "TRACE LA FORME AU DOIGT, PUIS JOUE LES PADS", 24, CORAIL, True, "lm")
+for b_ in range(100):
+    poser("BLOC %d" % b_, "bloc", (X0 + b_ % 10 * 3 * T_, Y0 + b_ // 10 * 2 * T_, 3 * T_, 2 * T_))
+sur_page.append(entree("pave", "XYPad", {"version": 1, "xPositionHandle": "Parameter %d" % INDEX["DOIGT X"], "yPositionHandle": "Parameter %d" % INDEX["DOIGT Y"], "image": "doigt.png"}, (X0, Y0, 30 * T_, 20 * T_)))
+zones["DOIGT X"] = zones["DOIGT Y"] = (X0, Y0, 30 * T_, 20 * T_)
+levier("OUTIL", "OUTIL", ["Nouvelle", "Ajouter", "Fil", "Percer"], 880, 34, 170, 256, "corail")
+for param_, t_, y_, c_ in (("ANNULER", "ANNULER", 72, (58, 104, 118)), ("EFFACER", "EFFACER", 190, (181, 69, 47))):
+    df.rounded_rectangle([1066 * S, y_ * S, 1262 * S, (y_ + 100) * S], 12 * S, fill=c_)
+    texte(df, 1164, y_ + 50, t_, 28, CLAIR, True)
+    poser(param_, "bouton", (1066, y_, 196, 100))
+poser("ETAT", "etat", (882, 352, 376, 56))
+for k, (t, u) in enumerate((("Nouvelle", "remplace la forme"), ("Ajouter", "agrandit la forme"), ("Fil", "ajoute une tige"), ("Percer", "découpe un trou"))):
+    texte(df, 886, 446 + 40 * k, t, 24, CLAIR, True, "lm")
+    texte(df, 1010, 446 + 40 * k, u, 24, GRIS, False, "lm")
+
+page("FRAPPE", 2, [("L'OBJET", "ambre", ["TAILLE", "EPAISSEUR", "RESONANCE", "ECLOSION"]), ("LE COUP", "corail", ["MAILLET", "POINT", "VARIATION", ("GESTE", ["Frapper", "Frotter"])])],
      [("LES PADS", "cyan", [("PADS", ["Notes", "Tailles", "Points"]), ("RELACHE", ["Résonne", "Étouffe"], "RELÂCHÉ"), "ACCORD"]), ("LA SORTIE", "clair", [("MICRO", ["Air", "Contact"]), "RICHESSE", "VOLUME"])])
 for k, t in enumerate(["Notes : l'objet est accordé.", "Tailles : du grand au petit.", "Points : du milieu vers le bord."]):
     texte(df, 962, 408 + 38 * k, t, 22, GRIS, False, "lm")
 
-page("PEAU", 2, [("PEAU TENDUE", "vert", ["TENSION", "FUT", "CHUTE", "TIMBRE"])], [])
+page("PEAU", 3, [("PEAU TENDUE", "vert", ["TENSION", "FUT", "CHUTE", "TIMBRE"])], [])
 for k, t in enumerate(["Ces réglages agissent quand CORPS est sur Peau.", "Fût à zéro : tambour sans fond.   Chute : la note descend après le coup.", "Timbre : les fils métalliques d'une caisse claire."]):
     texte(df, 640, 400 + 42 * k, t, 26, GRIS)
 
-nouvel_ecran("DEVIENT", [], 3)
+nouvel_ecran("DEVIENT", [], 4)
 texte(df, 14, 20, "PENDANT QU'IL SONNE, L'OBJET DEVIENT", 24, COULEURS["violet"], True, "lm")
 vignettes("DEVIENT", [None, None] + MATS, 10, 38, 8, 152, 126, 6, v_matiere(152, 126, [None, None] + MATS), "devient")
 b = rangee(318, [("MÉTAMORPHOSE", "violet", [("NOTE", ["Suit", "Tient"]), ("PASSAGE", ["Une fois", "Va et vient"]), "DEBUT", "DUREE", "TAILLE FIN", "FISSURE"])])
