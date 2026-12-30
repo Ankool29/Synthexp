@@ -16,108 +16,121 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-main{max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr)}
-header{display:flex;justify-content:space-between;align-items:end;gap:12px;padding:14px 16px 8px}h1{font-size:32px;max-width:6em}
-#read{text-align:right;font-size:14px;line-height:1.3;font-variant-numeric:tabular-nums}#read b{display:block;font:700 26px/1 Syne,sans-serif}
-#cv{display:block;width:100%;aspect-ratio:1;max-height:50vh;touch-action:none;cursor:crosshair}
-#view{position:relative}#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#gl[hidden]{display:none}
-#msg{min-height:24px;padding:0 16px;text-align:center;font-size:15px}
-.stage{display:grid;gap:10px;align-content:start;padding-bottom:18px}.stage .seg{margin:0 16px}
-.seg button{font-size:15px}
-.scan{padding:0 16px}.scan button{min-height:48px;width:100%;border-radius:12px;border:2px solid var(--ink);background:none;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}#scp{display:grid;gap:10px;padding-top:10px;font-size:15px}#scp[hidden],#scs[hidden]{display:none}.line2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#rec.live{background:var(--ink);color:var(--pale)}#rec[hidden]{display:none}#rec[hidden]+button{grid-column:1/-1}
-#scs{display:flex;align-items:center;justify-content:space-between;gap:10px}#scs select{height:44px;border:2px solid var(--ink);border-radius:10px;background:transparent;padding:0 10px;font-size:16px}
-.dice{display:grid;grid-template-columns:2fr 1fr;gap:8px;padding:0 16px}.dice button{min-height:48px;border-radius:12px;border:2px solid var(--ink);background:none;font-weight:600}#rnd{background:var(--ink);color:var(--pale)}.dice button:disabled{opacity:.6}
-#pre button{flex:none;width:52px;height:52px;border:0;border-radius:12px;background:color-mix(in srgb,var(--pale) 35%,transparent);padding:8px}#pre svg{width:100%;height:100%;display:block}
+html,body{height:100%}main{height:100dvh;min-height:600px;display:grid;grid-template:"top" 50px "view" minmax(0,1fr) "msg" 24px "panel" 272px "tabs" 56px/minmax(0,1fr)}
+.top{grid-area:top;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px 0 16px}h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#read{font-size:12px;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}#read b{display:block;font:700 22px/1 Syne,sans-serif}
+.act{display:flex}.act button,#tabs button{border:0;background:none;padding:0;display:grid;justify-items:center;align-content:center;gap:2px;font-size:11px;line-height:1.2}.act button{width:54px;height:46px;border-radius:10px}.act button:active{background:color-mix(in srgb,var(--ink) 16%,transparent)}.act button:disabled{opacity:.45}
+.ic{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+#view{grid-area:view;position:relative}#cv,#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#cv{cursor:crosshair}#gl{cursor:grab}#gl[hidden]{display:none}
+#msg{grid-area:msg;padding:0 12px;text-align:center;font-size:13px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tabs{grid-area:tabs;display:flex;background:color-mix(in srgb,var(--pale) 86%,var(--ink));transition:background .4s}#tabs button{flex:1;position:relative}#tabs button[aria-selected=true]{background:var(--ink);color:var(--pale)}
+#tabs button.actif::after{content:"";position:absolute;top:6px;left:calc(50% + 12px);width:8px;height:8px;border-radius:50%;background:var(--deep);box-shadow:0 0 0 2px var(--pale)}
+#panel{grid-area:panel;background:var(--pale);transition:background .4s;overflow:hidden;padding:7px 14px}
+.pg{height:100%;max-width:560px;margin:auto;display:grid;gap:7px;align-content:space-evenly}.pg[hidden],.pg [hidden]{display:none!important}
+.seg button{min-height:32px;font-size:13px;padding:0 3px;border-radius:9px;white-space:nowrap}#tool button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:38px}#tool .ic{width:17px;height:17px;flex:none}
+.b{min-height:36px;border:2px solid var(--ink);border-radius:11px;background:none;font-size:13px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.b[aria-pressed=true],.b.live{background:var(--ink)!important;color:var(--pale)}.b[hidden]{display:none}.b .ic{display:inline-block;width:17px;height:17px;vertical-align:-4px;margin-right:6px}
+.g2,.g3,.g4{display:grid;gap:4px 16px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.g4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.g2>.all{grid-column:1/-1}
+.info{font-size:13px;line-height:18px}.un{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pre{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}#pre button{aspect-ratio:1;max-height:46px;width:100%;border:0;border-radius:10px;background:color-mix(in srgb,var(--ink) 13%,transparent);padding:5px}#pre svg{width:100%;height:100%;display:block}
+#mat{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 8px}#mat button{border:0;background:none;padding:0;font-size:12px;line-height:1.2;display:grid;gap:4px}
+#mat i{height:50px;border-radius:11px;background-size:cover;margin:0 4px}#mat button[aria-pressed=true]{font-weight:600}#mat button[aria-pressed=true] i{box-shadow:0 0 0 2px var(--pale),0 0 0 5px var(--ink)}
+.sl{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;line-height:16px;white-space:nowrap}.sl span{overflow:hidden;text-overflow:ellipsis}.sl output{font-variant-numeric:tabular-nums;font-weight:600;flex:none}
+input[type=range]{display:block;width:100%;height:26px;margin:0;background:none;-webkit-appearance:none;appearance:none;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:7px;border-radius:4px;background:color-mix(in srgb,var(--ink) 24%,transparent)}input[type=range]::-moz-range-track{height:7px;border-radius:4px;background:color-mix(in srgb,var(--ink) 24%,transparent)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--ink);margin-top:-8.5px}input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:var(--ink)}
+#tto{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.ch{display:grid;gap:2px;font-size:12.5px;line-height:16px}.ch select{height:32px;border:2px solid var(--ink);border-radius:10px;background:transparent;padding:0 8px;font-size:14px;width:100%}
+#mto{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}#mto button{height:33px;border:2px solid var(--ink);border-radius:9px;background:none;padding:0;background-size:cover;font-size:12px;white-space:nowrap}#mto button:not([data-m]){grid-column:1/3}#mto button[aria-pressed=true]:not([data-m]){background:var(--ink);color:var(--pale)}#mto button[data-m][aria-pressed=true]{box-shadow:0 0 0 1px var(--pale),0 0 0 4px var(--ink)}
+#kb{position:relative;height:136px;touch-action:none;user-select:none;-webkit-user-select:none}#kb button{position:absolute;top:0;border:0;border-radius:0 0 8px 8px;padding:0}
+#kb .w{height:100%;background:#fffdf8;box-shadow:inset 0 0 0 1px rgba(0,0,0,.28);color:#222;font-size:13px;display:flex;align-items:end;justify-content:center;padding-bottom:6px}#kb .b{height:60%;min-height:0;background:#17120d;z-index:1}#kb .on{background:var(--bg)!important}
+.line{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;text-align:center}.sq{width:46px;height:38px;border:0;border-radius:10px;background:var(--ink);color:var(--pale);font-size:19px;flex:none}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:100%;overflow:auto;background:var(--pale);color:var(--ink);border-radius:20px 20px 0 0}dialog::backdrop{background:rgba(0,0,0,.5)}.fe{display:grid;gap:12px;padding:14px 16px 20px}.fe h2{font-size:21px}.fe p{font-size:14px}.fe .b{min-height:46px;font-size:15px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}.f label{display:grid;gap:3px;font-size:13px}.f .all{grid-column:1/-1}.f input,.f select{width:100%;height:44px;border:2px solid var(--ink);border-radius:10px;background:transparent;padding:0 10px;font-size:16px}option{color:#111;background:#fff}
+.go{min-height:52px;border:0;border-radius:14px;background:var(--ink);color:var(--pale);font-weight:600;font-size:17px;position:relative;overflow:hidden}.go span{position:relative}.go i{position:absolute;inset:0 auto 0 0;width:0;background:var(--deep)}.go:disabled,.b:disabled{opacity:.75}#rec[hidden]+button{grid-column:1/-1}
+#kits .b{min-height:32px}#scs[hidden]{display:none}[data-close]{flex:none}.fe h2{text-align:left}#mic button{font-size:12px}#mic.all button{font-size:13px}#mat button{white-space:nowrap;font-size:11.5px}@media(max-width:380px){#mat button{font-size:11px}#mat{column-gap:4px}.sl{font-size:12px;gap:4px}}
 </style>
-<main><section class="stage">
-<header><h1>Forme et matière</h1><div id="read" aria-live="polite"><b id="rn">…</b><span id="rf">calcul des modes</span></div></header>
+<main><h1>Forme et matière</h1>
+<div class="top"><div id="read" aria-live="polite"><b id="rn">…</b><span id="rf">calcul des modes</span></div>
+<div class="act"><button id="undo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11H9"/></svg>Annuler</button>
+<button id="vary"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9c3-5 6-5 9 0s6 5 9 0M3 17c3-5 6-5 9 0s6 5 9 0"/></svg>Varier</button>
+<button id="rnd"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path stroke-width="3" d="M9 9h0M15 15h0M15 9h0M9 15h0M12 12h0"/></svg>Hasard</button>
+<button id="xo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M8 10l4 4 4-4M4 16v4h16v-4"/></svg>Exporter</button></div></div>
 <div id="view"><canvas id="cv" aria-label="Zone de dessin et de frappe"></canvas><canvas id="gl" hidden aria-label="Objet en volume : touche pour frapper, glisse pour tourner"></canvas></div>
 <p id="msg" role="status">Touche la forme pour la frapper.</p>
-<div class="dice"><button id="rnd">Au hasard</button><button id="vary">Varier</button></div>
-<div class="scan"><button id="sco" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Scanner un objet</button>
-<div id="scp" hidden><p id="sci">Tape une seule fois sur l’objet, tenu du bout des doigts ou suspendu, dans une pièce calme.</p><div class="line2"><button id="rec">Enregistrer 4 s</button><button id="opn">Ouvrir un fichier</button></div><input type="file" id="scf" accept="audio/*,.wav,.m4a,.mp3,.ogg,.flac,.aac" hidden>
-<label id="scs" for="src" hidden><span>Matière de l’objet réel</span><select id="src"></select></label></div></div>
-<div class="seg" id="tool"><button data-v="hit" aria-pressed="true">Frapper</button><button data-v="fill">Contour</button><button data-v="rod">Tige</button><button data-v="cut">Percer</button><button id="undo" style="flex:.9">Annuler</button></div>
-<div class="row" id="pre" aria-label="Formes de départ"></div>
+<div id="panel">
+<section class="pg" data-t="forme">
+<div class="seg" id="tool" aria-label="Outil"><button data-v="hit" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="16" cy="8" r="4.5"/><path d="M12.5 11.5 4 20"/></svg>Frapper</button><button data-v="fill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c6 0 9 4 8 9s-6 8-11 6-6-7-4-10 4-5 7-5z"/></svg>Contour</button><button data-v="rod"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="4" d="M5 19 19 5"/></svg>Tige</button><button data-v="cut"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="4" stroke-dasharray="2.5 3"/></svg>Percer</button></div>
+<div id="pre" aria-label="Formes de départ"></div>
 <div class="seg" id="vol" aria-label="Volume"><button data-v="plaque" aria-pressed="true">Plaque</button><button data-v="bombe">Bombé</button><button data-v="tourne">Tourné</button><button data-v="plein">Plein</button><button data-v="peau">Peau</button></div>
+<button class="b" id="sco"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Scanner un objet réel</button>
 </section>
-<style>
-.side{display:grid;gap:22px;align-content:start;background:var(--pale);padding:20px 0 32px;transition:background .4s}
-.pad{padding:0 16px;display:grid;gap:12px}
-#mat button{flex:none;border:0;background:none;padding:0;width:74px;font-size:14px;display:grid;gap:5px;justify-items:center}
-#mat i{width:66px;height:66px;border-radius:14px;display:block;background-size:cover}#mat button[aria-pressed=true] i{box-shadow:0 0 0 3px var(--pale),0 0 0 6px var(--ink)}#mat{padding-top:8px}
-#kb{position:relative;height:132px;touch-action:none;user-select:none;-webkit-user-select:none}
-#kb button{position:absolute;top:0;border:0;border-radius:0 0 8px 8px;padding:0}
-#kb .w{height:100%;background:#fffdf8;box-shadow:inset 0 0 0 1px rgba(0,0,0,.28);color:#222;font-size:13px;display:flex;align-items:end;justify-content:center;padding-bottom:6px}
-#kb .b{height:60%;background:#17120d;z-index:1}#kb .on{background:var(--bg)}
-.line{display:flex;align-items:center;justify-content:space-between;gap:10px}.line .sq{width:48px;height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--pale);font-size:20px;flex:none}
-</style>
-<section class="side">
-<div class="row" id="mat" aria-label="Matière"></div>
-<div class="pad"><div class="line"><h2>Jouer</h2><span class="line"><button class="sq" id="o-" aria-label="Octave en dessous">−</button><button class="sq" id="o+" aria-label="Octave au-dessus">+</button></span></div><div id="kb"></div>
-<div class="line"><button class="sq" id="r-" aria-label="Mode plus grave">‹</button><span style="text-align:center;font-size:15px">Mode qui donne la note : <b id="rm">auto</b></span><button class="sq" id="r+" aria-label="Mode plus aigu">›</button></div></div>
-<style>
-#son{display:grid;gap:10px}#son[hidden]{display:none}#sin{font-size:15px}#srcs{padding:0}#son .line2 button{min-height:46px;border:2px solid var(--ink);border-radius:12px;background:none;font-size:15px}#srec.live{background:var(--ink)!important;color:var(--pale)}#srec[hidden]{display:none}#srec[hidden]+button{grid-column:1/-1}#srcs button[aria-pressed=true]{background:var(--ink);color:var(--pale)}
-#kits button,#srcs button{flex:none;min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:22px;background:none;font-size:15px}
-.sl{display:grid;grid-template-columns:1fr auto;gap:0 10px}.sl output{font-variant-numeric:tabular-nums;font-weight:600}
-input[type=range]{grid-column:1/-1;width:100%;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;touch-action:pan-y}
-input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 24%,transparent)}input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 24%,transparent)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--ink);margin-top:-10px}input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:var(--ink)}
-</style>
-<div class="pad"><h2>L’objet et le geste</h2>
-<div><label class="sl" for="size"><span>Taille</span><output id="size-v"></output></label><input type="range" id="size" min="0" max="100" value="46"></div>
-<div id="rel-b" hidden><label class="sl" for="rel"><span id="rel-n"></span><output id="rel-v"></output></label><input type="range" id="rel" min="0" max="100" value="45"></div>
-<div id="drum" hidden><div class="row" id="kits" style="padding:2px 0 10px" aria-label="Tambours de départ"></div>
-<label class="sl" for="cav"><span>Profondeur du fût</span><output id="cav-v"></output></label><input type="range" id="cav" min="0" max="100" value="45">
-<label class="sl" for="gli"><span>Chute de hauteur</span><output id="gli-v"></output></label><input type="range" id="gli" min="0" max="100" value="20">
-<label class="sl" for="snr"><span>Timbre métallique</span><output id="snr-v"></output></label><input type="range" id="snr" min="0" max="100" value="0"></div>
+<section class="pg" data-t="matiere" hidden><div id="mat" aria-label="Matière"></div></section>
+<section class="pg" data-t="reglages" hidden>
+<div class="g3" id="kits" aria-label="Tambours de départ"></div>
+<div class="g2"><div><label class="sl" for="size"><span>Taille</span><output id="size-v"></output></label><input type="range" id="size" min="0" max="100" value="46"></div>
 <div id="thick-b"><label class="sl" for="thick"><span>Épaisseur</span><output id="thick-v"></output></label><input type="range" id="thick" min="0" max="100" value="42"></div>
-<div><label class="sl" for="hard"><span>Maillet</span><output id="hard-v"></output></label><input type="range" id="hard" min="0" max="100" value="62"></div>
-<div><label class="sl" for="sus"><span>Résonance</span><output id="sus-v"></output></label><input type="range" id="sus" min="-100" max="100" value="0"></div>
+<div id="rel-b" hidden><label class="sl" for="rel"><span id="rel-n"></span><output id="rel-v"></output></label><input type="range" id="rel" min="0" max="100" value="45"></div>
+<div id="cav-b"><label class="sl" for="cav"><span>Fût</span><output id="cav-v"></output></label><input type="range" id="cav" min="0" max="100" value="45"></div>
+<div id="gli-b"><label class="sl" for="gli"><span>Chute</span><output id="gli-v"></output></label><input type="range" id="gli" min="0" max="100" value="20"></div>
+<div id="snr-b"><label class="sl" for="snr"><span>Timbre métallique</span><output id="snr-v"></output></label><input type="range" id="snr" min="0" max="100" value="0"></div>
+<div id="sus-b"><label class="sl" for="sus"><span>Résonance</span><output id="sus-v"></output></label><input type="range" id="sus" min="-100" max="100" value="0"></div></div>
+</section>
+<section class="pg" data-t="geste" hidden>
 <div class="seg" id="gesture"><button data-v="frapper" aria-pressed="true">Frapper</button><button data-v="frotter">Frotter</button><button data-v="son">Passer un son</button></div>
-<div id="son" hidden><p id="sin" role="status"></p><div class="row" id="srcs"><button data-p="rythme">Rythme</button><button data-p="accords">Accords</button><button data-p="souffle">Souffle</button></div>
-<div class="line2"><button id="srec">Enregistrer 8 s</button><button id="sopn">Ouvrir un fichier</button></div><input type="file" id="sfi" accept="audio/*,.wav,.m4a,.mp3,.ogg,.flac,.aac" hidden>
-<div class="line2"><button id="spl">Écouter</button><button id="sst">Arrêter</button></div>
-<div><label class="sl" for="mix"><span>Part de l’objet</span><output id="mix-v"></output></label><input type="range" id="mix" min="0" max="100" value="70"></div></div>
-<div class="seg" id="mic"><button data-v="air" aria-pressed="true">Micro dans l’air</button><button data-v="contact">Micro de contact</button></div></div>
-<style>
-#mto button{flex:none;height:44px;border:2px solid var(--ink);border-radius:12px;background:none;padding:0 12px;font-size:15px}#mto button[data-m]{width:44px;padding:0;background-size:cover}
-#mto button[aria-pressed=true]{background-color:var(--ink);color:var(--pale)}#mto button[data-m][aria-pressed=true]{box-shadow:0 0 0 2px var(--pale),0 0 0 5px var(--ink)}#mto{padding-top:6px;padding-bottom:6px}
-#tto{gap:6px}#tto button{flex:1 0 auto;height:44px;border:2px solid var(--ink);border-radius:12px;background:none;padding:0 9px;font-size:15px}#tto button[aria-pressed=true]{background:var(--ink);color:var(--pale)}#tto{padding-top:6px;padding-bottom:6px}#tbody{display:grid;gap:12px}#tbody[hidden]{display:none}#thead{font-size:15px}#tms{display:flex;align-items:center;justify-content:space-between;gap:10px}#tms select{height:44px;border:2px solid var(--ink);border-radius:10px;background:transparent;padding:0 10px;font-size:16px}
-#mbody{display:grid;gap:12px}#mbody[hidden]{display:none}#mhead{font-size:15px}
-</style>
-<div><div class="pad"><h2>Objets en contact</h2><p id="thead" role="status"></p></div>
-<div class="row" id="tto" aria-label="Ce qui touche l’objet"><button data-v="">Rien</button><button data-v="billes">Billes</button><button data-v="chaine">Chaîne</button><button data-v="butee">Butée</button><button data-v="second">2ᵉ objet</button></div>
-<div class="pad" id="tbody" hidden style="padding-top:10px"><label id="tms" for="tmat"><span id="tmn">Matière</span><select id="tmat"></select></label>
+<div id="son" class="pg" style="height:auto;width:100%" hidden><div class="g3" id="srcs"><button class="b" data-p="rythme">Rythme</button><button class="b" data-p="accords">Accords</button><button class="b" data-p="souffle">Souffle</button></div>
+<div class="g2" style="gap:6px"><button class="b" id="srec">Enregistrer 8 s</button><button class="b" id="sopn">Ouvrir un fichier</button></div><input type="file" id="sfi" accept="audio/*,.wav,.m4a,.mp3,.ogg,.flac,.aac" hidden>
+<p id="sin" class="info un" role="status"></p></div>
+<div class="g2"><div id="hard-b"><label class="sl" for="hard"><span>Maillet</span><output id="hard-v"></output></label><input type="range" id="hard" min="0" max="100" value="62"></div>
+<div id="mix-b"><label class="sl" for="mix"><span>Part de l’objet</span><output id="mix-v"></output></label><input type="range" id="mix" min="0" max="100" value="70"></div>
+<div class="seg" id="mic" aria-label="Micro"><button data-v="air" aria-pressed="true">Micro air</button><button data-v="contact">Micro contact</button></div>
+<div class="g2" id="jeu" style="gap:6px"><button class="b" id="spl">Écouter</button><button class="b" id="sst">Arrêter</button></div></div>
+</section>
+<section class="pg" data-t="contact" hidden>
+<div id="tto" aria-label="Ce qui touche l’objet"><button class="b" data-v="">Rien</button><button class="b" data-v="billes">Billes</button><button class="b" data-v="chaine">Chaîne</button><button class="b" data-v="butee">Butée</button><button class="b" data-v="second">2ᵉ objet</button></div>
+<p id="thead" class="info" role="status"></p>
+<div class="g2" id="tbody" hidden><label class="ch" id="tms" for="tmat"><span id="tmn">Matière</span><select id="tmat"></select></label>
 <div><label class="sl" for="tn"><span id="tn-n">Nombre</span><output id="tn-v"></output></label><input type="range" id="tn" min="0" max="100" value="30"></div>
 <div id="tm-b"><label class="sl" for="tm"><span id="tm-n">Poids</span><output id="tm-v"></output></label><input type="range" id="tm" min="0" max="100" value="55"></div>
-<div><label class="sl" for="tf"><span id="tf-n">Liberté</span><output id="tf-v"></output></label><input type="range" id="tf" min="0" max="100" value="60"></div></div></div>
-<div><div class="pad"><h2>Métamorphose</h2><p id="mhead" role="status"></p></div>
-<div class="row" id="mto" aria-label="Matière d’arrivée"></div>
-<div class="pad" id="mbody" hidden style="padding-top:10px">
-<div class="seg" id="mkeep"><button data-v="1" aria-pressed="true">La note tient</button><button data-v="0">La note suit</button></div>
+<div><label class="sl" for="tf"><span id="tf-n">Liberté</span><output id="tf-v"></output></label><input type="range" id="tf" min="0" max="100" value="60"></div></div>
+</section>
+<section class="pg" data-t="mutation" hidden>
+<div id="mto" aria-label="Matière d’arrivée"></div>
+<p id="mhead" class="info" role="status"></p>
+<div class="g2" id="mbody" hidden>
+<div class="seg" id="mkeep"><button data-v="1" aria-pressed="true">Note fixe</button><button data-v="0">Note suit</button></div>
 <div class="seg" id="mloop"><button data-v="0" aria-pressed="true">Une fois</button><button data-v="1">Va-et-vient</button></div>
 <div><label class="sl" for="mst"><span>Début</span><output id="mst-v"></output></label><input type="range" id="mst" min="0" max="100" value="15"></div>
-<div><label class="sl" for="mdu"><span>Durée du passage</span><output id="mdu-v"></output></label><input type="range" id="mdu" min="0" max="100" value="50"></div>
-<div><label class="sl" for="msz"><span>Taille à l’arrivée</span><output id="msz-v"></output></label><input type="range" id="msz" min="-100" max="100" value="0"></div>
-<div><label class="sl" for="mcr"><span>Fissure</span><output id="mcr-v"></output></label><input type="range" id="mcr" min="0" max="100" value="0"></div></div></div>
-<style>
-.f{display:grid;grid-template-columns:1fr 1fr;gap:12px}.f label{display:grid;gap:4px;font-size:15px}.f .all{grid-column:1/-1}
-.f input,.f select{width:100%;height:48px;border:2px solid var(--ink);border-radius:10px;background:transparent;padding:0 10px;font-size:16px}option{color:#111;background:#fff}
-.go{min-height:56px;border:0;border-radius:14px;background:var(--ink);color:var(--pale);font-weight:600;font-size:18px;position:relative;overflow:hidden}.go span{position:relative}.go i{position:absolute;inset:0 auto 0 0;width:0;background:var(--deep)}.go:disabled,.alt:disabled{opacity:.75}
-.alt{min-height:48px;border:2px solid var(--ink);border-radius:14px;background:none}
-</style>
-<div class="pad" id="exp"><h2>Keygroup pour la MPC</h2><p>Chaque note est un objet entier retaillé à la bonne hauteur, pas un seul son transposé.</p>
+<div><label class="sl" for="mdu"><span>Durée</span><output id="mdu-v"></output></label><input type="range" id="mdu" min="0" max="100" value="50"></div>
+<div><label class="sl" for="msz"><span>Taille finale</span><output id="msz-v"></output></label><input type="range" id="msz" min="-100" max="100" value="0"></div>
+<div><label class="sl" for="mcr"><span>Fissure</span><output id="mcr-v"></output></label><input type="range" id="mcr" min="0" max="100" value="0"></div></div>
+</section>
+<section class="pg" data-t="clavier" hidden>
+<div class="line"><button class="sq" id="o-" aria-label="Octave en dessous">−</button><span>Octave</span><button class="sq" id="o+" aria-label="Octave au-dessus">+</button></div>
+<div id="kb"></div>
+<div class="line"><button class="sq" id="r-" aria-label="Mode plus grave">‹</button><span>Résonance qui donne la note : <b id="rm">auto</b></span><button class="sq" id="r+" aria-label="Mode plus aigu">›</button></div>
+</section>
+</div>
+<div id="tabs" role="tablist">
+<button role="tab" data-t="forme"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 1-5L16 4l4 4L9 19zM13 7l4 4"/></svg>Forme</button>
+<button role="tab" data-t="matiere"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.5 8-4.500M12 12v9"/></svg>Matière</button>
+<button role="tab" data-t="reglages"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg>Réglages</button>
+<button role="tab" data-t="geste"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="16" cy="8" r="4.5"/><path d="M12.5 11.5 4 20"/></svg>Geste</button>
+<button role="tab" data-t="contact"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="6"/><circle cx="17.5" cy="6.5" r="3.5"/></svg>Contact</button>
+<button role="tab" data-t="mutation"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><circle cx="17" cy="17" r="4"/><path d="M15 6h3a2 2 0 0 1 2 2v2M9 18H6a2 2 0 0 1-2-2v-2"/></svg>Mutation</button>
+<button role="tab" data-t="clavier"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 13v6M15 13v6"/><path stroke-width="3.5" d="M9 6.500V12M15 6.500V12"/></svg>Clavier</button></div>
+</main>
+<dialog id="scp" aria-label="Scanner un objet"><div class="fe"><div class="line"><h2>Scanner un objet</h2><button class="b" data-close style="padding:0 14px">Fermer</button></div>
+<p id="sci" role="status">Tape une seule fois sur l’objet, tenu du bout des doigts ou suspendu, dans une pièce calme.</p><div class="g2" style="gap:8px"><button class="b" id="rec">Enregistrer 4 s</button><button class="b" id="opn">Ouvrir un fichier</button></div><input type="file" id="scf" accept="audio/*,.wav,.m4a,.mp3,.ogg,.flac,.aac" hidden>
+<div class="f" id="scs" hidden><label class="all" for="src">Matière de l’objet réel<select id="src"></select></label></div></div></dialog>
+<dialog id="exp" aria-label="Exporter"><div class="fe"><div class="line"><h2>Exporter vers la MPC</h2><button class="b" data-close style="padding:0 14px">Fermer</button></div>
 <div class="f"><label class="all" for="name">Nom<input id="name" maxlength="24" autocomplete="off" spellcheck="false"></label>
 <label for="range">Étendue<select id="range"><option value="36,60">C1 à C3</option><option value="36,84" selected>C1 à C5</option><option value="24,96">C0 à C6</option><option value="48,84">C2 à C5</option></select></label>
 <label for="step">Un échantillon tous les<select id="step"><option value="1">demi-tons</option><option value="3">3 demi-tons</option><option value="4" selected>4 demi-tons</option><option value="6">6 demi-tons</option><option value="12">octaves</option></select></label>
 <label for="layers">Vélocité<select id="layers"><option value="1">1 couche</option><option value="2" selected>2 couches</option><option value="3">3 couches</option></select></label>
 <label for="sec">Durée maximum<select id="sec"><option value="2">2 s</option><option value="4" selected>4 s</option><option value="8">8 s</option><option value="12">12 s</option></select></label>
 <label class="all" for="shot">Au relâché du pad<select id="shot"><option value="1">le son résonne jusqu’au bout</option><option value="0">le son s’arrête</option></select></label></div>
-<button class="go" id="go"><i></i><span>Créer le keygroup</span></button><button class="alt" id="one">Enregistrer ce son seul en WAV</button>
+<button class="go" id="go"><i></i><span>Créer le keygroup</span></button><button class="b" id="one">Enregistrer ce son seul en WAV</button>
 <p id="est" role="status"></p>
-<p id="suite">Ensuite : extrais le .zip, copie le dossier entier sur la clé USB ou la carte SD de la MPC, puis charge le fichier .xpm depuis son navigateur.</p></div>
-</section></main>
+<p id="suite">Ensuite : extrais le .zip, copie le dossier entier sur la clé USB ou la carte SD de la MPC, puis charge le fichier .xpm depuis son navigateur.</p></div></dialog>
 <script>{
 const $=i=>document.getElementById(i),cv=$('cv'),cx=cv.getContext('2d'),G=256;
 const MATS={ // nom, fond, encre, foncé, pâle, matière (clair, moyen, sombre), texture
@@ -153,8 +166,8 @@ const num=(x,d)=>x.toLocaleString('fr-FR',{maximumFractionDigits:d});
 function mlabels(){const o=S.mor,t=2*(val('mst')/100)**2,z=4**(val('msz')/100);$('mbody').hidden=!o.to;$('mkeep').hidden=!o.to||o.to==='self'||o.to===S.mat;press($('mto'),$('mto').querySelector(`[data-v="${o.to}"]`));for(const k of['keep','loop'])press($('m'+k),$('m'+k).querySelector(`[data-v="${+o[k]}"]`));
  $('mst-v').textContent=t<.01?'dès la frappe':'après '+num(t,2)+' s';$('mdu-v').textContent=num(lin(val('mdu'),.05,8),2)+' s';$('msz-v').textContent=Math.abs(z-1)<.02?'inchangée':z>1?'× '+num(z,2):'÷ '+num(1/z,2);$('mcr-v').textContent=val('mcr')?num(val('mcr'),0)+' %':'aucune';
  const to=last&&last.to,e=to&&P().morph?', la note va vers '+nn(Math.round(69+12*Math.log2(to/440))):'';$('mhead').textContent=!o.to?'Pendant qu’il résonne, l’objet peut changer de matière, grandir ou se fissurer.':P().morph?MATS[S.mat][0]+' → '+(P().morph.mat?MATS[o.to][0]:'même matière')+e+'.':'Règle la taille ou la fissure pour l’entendre changer.'}
-function labels(){mlabels();tlabels();$('son').hidden=S.seg.gesture!=='son';$('mix-v').textContent=num(val('mix'),0)+' %';$('sin').textContent=S.inp?'Son : '+S.inp.name+', '+num(S.inp.len,1)+' s. Touche l’objet là où le son doit entrer.':'Choisis le son qui fera vibrer l’objet.';$('srcs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S.inp?.preset===b.dataset.p));const p=P(),c=p.contact*1e3;$('size-v').textContent=num(p.size*100,p.size<.1?1:0)+' cm';$('thick-v').textContent=num(p.thick*1e3,SK()?2:1)+' mm';
- $('thick-v').previousElementSibling.textContent=S.vol==='plaque'||SK()?'Épaisseur':'Épaisseur de la paroi';$('rel-b').hidden=S.vol==='plaque'||SC();$('mic').hidden=SC();if(SC())$('size-v').textContent=Math.abs(p.size-1)<.03?'réelle':p.size>1?'× '+num(p.size,2):'÷ '+num(1/p.size,2);$('drum').hidden=!SK();$('cav-v').textContent=p.depth?num(p.depth*100,0)+' cm, fermé':'sans fond';$('gli-v').textContent=p.glide>.05?num(p.glide,1)+' demi-tons':'aucune';$('snr-v').textContent=p.snare?num(p.snare*100,0)+' %':'sans';$('thick-b').hidden=S.vol==='plein'||SC();const rv=rel();$('rel-n').textContent={bombe:'Hauteur du bombé',tourne:'Ouverture du bas',plein:'Profondeur du bloc',peau:'Tension de la peau'}[S.vol]||'';$('rel-v').textContent=SK()?num(p.tension,0)+' N/m':S.vol==='tourne'?(rv<.01?'fermé':num(rv*100,0)+' %'):num(rv*p.size*100,1)+' cm';
+function labels(){mlabels();tlabels();$('son').hidden=S.seg.gesture!=='son';$('mix-v').textContent=num(val('mix'),0)+' %';$('sin').textContent=S.inp?'Son : '+S.inp.name+', '+num(S.inp.len,1)+' s. Touche l’objet pour l’écouter.':'Choisis le son qui fera vibrer l’objet.';$('srcs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S.inp?.preset===b.dataset.p));const p=P(),c=p.contact*1e3;$('size-v').textContent=num(p.size*100,p.size<.1?1:0)+' cm';$('thick-v').textContent=num(p.thick*1e3,SK()?2:1)+' mm';
+ $('thick-v').previousElementSibling.textContent=S.vol==='plaque'||SK()?'Épaisseur':'Épaisseur paroi';$('rel-b').hidden=S.vol==='plaque'||SC();$('mic').hidden=SC();if(SC())$('size-v').textContent=Math.abs(p.size-1)<.03?'réelle':p.size>1?'× '+num(p.size,2):'÷ '+num(1/p.size,2);for(const i of['kits','cav-b','gli-b','snr-b'])$(i).hidden=!SK();$('mix-b').hidden=$('jeu').hidden=S.seg.gesture!=='son';for(const i of['mic','hard-b'])$(i).classList.toggle('all',S.seg.gesture!=='son');for(const[t,on]of[['contact',S.tou.to],['mutation',P().morph]])$('tabs').querySelector(`[data-t=${t}]`).classList.toggle('actif',!!on);$('cav-v').textContent=p.depth?num(p.depth*100,0)+' cm, fermé':'sans fond';$('gli-v').textContent=p.glide>.05?num(p.glide,1)+' demi-tons':'aucune';$('snr-v').textContent=p.snare?num(p.snare*100,0)+' %':'sans';$('thick-b').hidden=S.vol==='plein'||SC();const rv=rel();$('rel-n').textContent={bombe:'Hauteur du bombé',tourne:'Ouverture du bas',plein:'Profondeur du bloc',peau:'Tension'}[S.vol]||'';$('rel-v').textContent=SK()?num(p.tension,0)+' N/m':S.vol==='tourne'?(rv<.01?'fermé':num(rv*100,0)+' %'):num(rv*p.size*100,1)+' cm';
  $('hard-v').textContent=SC()&&val('hard')>97?'comme enregistré':c>3?'mousse':c>1.5?'feutre':c>.7?'caoutchouc':c>.3?'bois':'acier';$('scs').hidden=!SC();if(SC())$('src').value=S.scan.src;const s=p.sus;$('sus-v').textContent=Math.abs(s-1)<.03?'réelle':'× '+num(s,2);
  const[a,b]=$('range').value.split(',').map(Number),n=(Math.floor((b-a)/$('step').value)+1)*$('layers').value;if(!busy)$('est').textContent=n+' échantillons, '+num(n*$('sec').value*.1764,0)+' Mo au plus.'}
 let busy=false;
@@ -188,7 +201,7 @@ function read(){const m=ref();if(!m){$('rn').textContent='–';$('rf').textConte
 /* empreinte d'un objet scanné : ses douze modes les plus forts ondulent le contour */
 function blob(){const ms=S.scan.modes.map(m=>({f:m[0],a:Math.hypot(...m.slice(2))})).sort((a,b)=>b.a-a.a).slice(0,12),mx=ms[0].a;return(lv)=>{const o=[];for(let i=0;i<220;i++){const t=i/220*6.2832;let r=80;ms.forEach((m,j)=>{r+=15*Math.sqrt(m.a/mx)/(1+j*.25)*Math.cos((j+2)*t+m.f)*(lv?1+1.1*(lv[j]||0):1)});r=Math.min(122,r);o.push([C+r*Math.cos(t),C+r*Math.sin(t)])}return o}}
 /* dessin */
-let tex,K=1,ox=0,vib=null,raf=0,live=null;
+let tex,K=1,ox=0,oy=0,vib=null,raf=0,live=null;
 function skin(){const n=cv.width,[,,,,,c,t]=MATS[S.mat];tex=texture(n,c,t,S.mat);draw()}
 function texture(n,c,t,seed){const e=document.createElement('canvas');e.width=e.height=n;const x=e.getContext('2d');let s=seed.length*7919+3;const R=()=>(s=s*16807%2147483647)/2147483647,g=x.createLinearGradient(0,0,n*.8,n);
  if(t==='metal'){[0,.22,.4,.62,.8,1].forEach((p,i)=>g.addColorStop(p,c[[1,0,1,2,0,1][i]]))}else{g.addColorStop(0,c[0]);g.addColorStop(.5,c[1]);g.addColorStop(1,c[2])}x.fillStyle=g;x.fillRect(0,0,n,n);const u=n/256;
@@ -205,7 +218,7 @@ const mixA=()=>{if(!vib||!vib.a||!vib.mo||!vib.mo.mat||vib.hold)return 0;const t
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function frame(){raf=0;draw();if(vib&&performance.now()-vib.t<(vib.hold||vib.len))raf=requestAnimationFrame(frame);else{vib=null;draw()}}
 const U=[];
-function draw(){const w=cv.width,h=cv.height;cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,w,h);cx.setTransform(1,0,0,1,ox,0);
+function draw(){const w=cv.width,h=cv.height;cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,w,h);cx.setTransform(1,0,0,1,ox,oy);
  if(M&&M.vol&&S.tool==='hit'){G3.draw();return}if(M&&tex&&!(live&&S.tool==='fill')){if(M.scan){const t=vib&&(performance.now()-vib.t)/1e3;M.loops=[M.blob(vib&&vib.a?vib.L.map(l=>l.g*(calm?0:Math.sin(l.w*t)*dec(l,t))):0)]}const p=shapePath(K);cx.save();cx.translate(0,K*3.5);cx.fillStyle=MATS[S.mat][3];cx.fill(p,'evenodd');cx.restore();cx.save();cx.clip(p,'evenodd');cx.drawImage(tex,0,0,G*K,G*K);{const a=mixA();if(a>0){cx.globalAlpha=a;cx.drawImage(other(tex.width),0,0,G*K,G*K);cx.globalAlpha=1}}if(SK()){cx.lineWidth=K*9;cx.strokeStyle=MATS[S.mat][3];cx.stroke(p);cx.lineWidth=K*2;cx.strokeStyle='rgba(255,255,255,.35)';cx.stroke(p)}
   if(vib&&vib.a&&!M.vol&&!M.scan){const t=(performance.now()-vib.t)/1e3,n=M.n,u=new Float32Array(n);for(const l of vib.L){const g=l.g*(calm?1:Math.cos(l.w*t)*dec(l,t));for(let i=0;i<n;i++)u[i]+=g*M.phi[l.o+i]}
    for(let b=0;b<14;b++)U[b]=new Path2D();const T=M.T,X=M.X,Y=M.Y;for(let i=0;i<T.length;i+=3){const a=T[i],b=T[i+1],c=T[i+2],v=Math.max(-.999,Math.min(.999,(u[a]+u[b]+u[c])/2.2)),z=Math.floor((v+1)*7);if(Math.abs(v)<.05)continue;const p=U[z];if(!p)continue;p.moveTo(X[a]*K,Y[a]*K);p.lineTo(X[b]*K,Y[b]*K);p.lineTo(X[c]*K,Y[c]*K);p.closePath()}
@@ -239,8 +252,8 @@ const G3=(()=>{const c=$('gl'),g=c.getContext('webgl',{alpha:true,antialias:true
  size(w,h){c.width=w;c.height=h}}})();
 {const c=$('gl');let p=null;c.onpointerdown=e=>{audio();c.setPointerCapture(e.pointerId);p={x:e.clientX,y:e.clientY,m:0}};c.onpointermove=e=>{if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;if(!p.m&&Math.hypot(dx,dy)<8)return;p.m=1;p.x=e.clientX;p.y=e.clientY;G3.turn(dx*.011,dy*.011);if(!raf)draw()};c.onpointercancel=()=>p=null;
 c.onpointerup=e=>{if(!p)return;const m=p.m;p=null;if(m||!M?.vol)return;const r=c.getBoundingClientRect(),k=c.width/r.width,h=G3.pick((e.clientX-r.left)*k,(e.clientY-r.top)*k);if(h){S.h3=h;draw();hit();save()}else say('Touche l’objet lui-même pour le frapper.')}}
-function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2.5),w=Math.round(r.width*d),h=Math.round(r.height*d);if(!w||(cv.width===w&&cv.height===h))return;cv.width=w;cv.height=h;G3.size?.(w,h);K=Math.min(w,h)/G;ox=(w-G*K)/2;if(M)skin()}
-const at=e=>{const r=cv.getBoundingClientRect(),d=cv.width/r.width;return[((e.clientX-r.left)*d-ox)/K,(e.clientY-r.top)*d/K].map(v=>Math.max(3,Math.min(G-3,v)))};
+function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2.5),w=Math.round(r.width*d),h=Math.round(r.height*d);if(!w||(cv.width===w&&cv.height===h))return;cv.width=w;cv.height=h;G3.size?.(w,h);K=Math.min(w,h)/G;ox=(w-G*K)/2;oy=(h-G*K)/2;if(M)skin()}
+const at=e=>{const r=cv.getBoundingClientRect(),d=cv.width/r.width;return[((e.clientX-r.left)*d-ox)/K,((e.clientY-r.top)*d-oy)/K].map(v=>Math.max(3,Math.min(G-3,v)))};
 cv.onpointerdown=e=>{audio();const p=at(e);if(S.tool==='hit'){if(!M)return;if(inShape(...p)){if(!M.scan)S.hit=p;draw();hit();save()}else say('Touche l’intérieur de la forme.');return}cv.setPointerCapture(e.pointerId);live=[p];draw()};
 cv.onpointermove=e=>{if(!live)return;for(const x of e.getCoalescedEvents?.()||[e]){const p=at(x),l=live[live.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>1.2)live.push(p)}draw()};
 cv.onpointercancel=()=>{live=null;draw()};
@@ -254,18 +267,25 @@ function set(ops,back){if(SC()){if(!back)hist.push(snap());leave();S.vol='plaque
 const press=(box,b)=>box.querySelectorAll('button[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));
 const TIP={hit:'Touche la forme pour la frapper.',fill:'Trace un contour au doigt, il se ferme tout seul.',rod:'Trace une tige. Si elle touche la forme, elle s’y soude.',cut:'Entoure une partie à enlever, ou touche.'};
 function tool(t){S.tool=t;press($('tool'),$('tool').querySelector(`[data-v=${t}]`));say(t==='hit'?tip():TIP[t]);view();draw()}
-$('tool').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='undo'){const h=hist.pop();h?Array.isArray(h)?set(h,1):back(h):say('Rien à annuler.')}else tool(b.dataset.v)};
+$('tool').onclick=e=>{const b=e.target.closest('button');if(!b)return;tool(b.dataset.v)};
+$('undo').onclick=()=>{if(rolling||busy)return;const h=hist.pop();h?Array.isArray(h)?set(h,1):back(h):say('Rien à annuler.')};
+/* onglets et fenêtres */
+const tab=t=>{document.querySelectorAll('.pg[data-t]').forEach(x=>x.hidden=x.dataset.t!==t);$('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));if(t!=='forme'&&S.tool!=='hit')tool('hit')};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
+document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()});
+$('xo').onclick=()=>$('exp').showModal();$('sco').onclick=()=>$('scp').showModal();
+window.__retour=()=>{const d=document.querySelector('dialog[open]');d?.close();return!!d};
 $('pre').innerHTML=Object.entries(PRE).map(([k,o],i)=>{const m=o.map((x,j)=>`<path d="M${x.p.map(a=>a.map(v=>v.toFixed(0))).join('L')}${x.t==='rod'?'':'Z'}" fill="${x.t==='rod'?'none':x.t==='cut'?'#000':'#fff'}" ${x.t==='rod'?`stroke="#fff" stroke-width="${x.w+4}" stroke-linecap="round" stroke-linejoin="round"`:''}/>`).join('');return`<button data-p="${k}" aria-label="${k}" title="${k}"><svg viewBox="8 8 240 240"><mask id="m${i}">${m}</mask><rect width="256" height="256" fill="currentColor" mask="url(#m${i})"/></svg></button>`}).join('');
 $('pre').onclick=e=>{const b=e.target.closest('button');if(b){audio();set(PRE[b.dataset.p]);tool('hit')}};
 $('mat').innerHTML=Object.entries(MATS).map(([k,m])=>`<button data-v="${k}"><i></i>${m[0]}</button>`).join('');$('mat').querySelectorAll('button').forEach(b=>{const m=MATS[b.dataset.v];b.firstChild.style.backgroundImage=`url(${texture(132,m[5],m[6],b.dataset.v).toDataURL()})`});
 function paint(){const m=MATS[S.mat],r=document.documentElement.style;r.setProperty('--bg',m[1]);r.setProperty('--ink',m[2]);r.setProperty('--deep',m[3]);r.setProperty('--pale',m[4]);press($('mat'),$('mat').querySelector(`[data-v=${S.mat}]`));window.NATIF?.couleur(m[1])}
 const KIT={Tom:[58,44,52,45,16,0,48],'Caisse claire':[59,42,72,46,10,65,66],'Grosse caisse':[70,48,38,79,45,0,22],Bongo:[43,75,78,0,8,0,60],Timbale:[72,44,64,88,0,0,30],'Petite peau':[28,50,86,30,14,0,78]};
-$('kits').innerHTML=Object.keys(KIT).map(k=>`<button data-k="${k}">${k}</button>`).join('');
+$('kits').innerHTML=Object.keys(KIT).map(k=>`<button class="b" data-k="${k}">${k}</button>`).join('');
 function kit(k){['size','thick','rel','cav','gli','snr','hard'].forEach((id,i)=>$(id).value=KIT[k][i]);$('sus').value=0;S.ref=null;labels();if(M?.skin)hit();else{tool('hit');model(1,true)}save()}
 $('kits').onclick=e=>{const b=e.target.closest('button');if(b){audio();kit(b.dataset.k)}};
 $('vol').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.v===S.vol)return;audio();const was=SC();if(was){hist.push(snap());leave()}S.vol=b.dataset.v;S.h3=null;press($('vol'),b);$('rel').value={bombe:45,tourne:50,plein:25,peau:50}[S.vol]||45;if(SK()){if(!['peau','mylar'].includes(S.mat)){S.mat='peau';paint();autoName()}kit('Tom');return}if(S.vol==='plein'&&val('size')<75)$('size').value=80;labels();tool('hit');model(was,true)};
 let auto=true;const autoName=()=>{if(auto)$('name').value=(S.seg.gesture==='son'?'Fx':'')+(SC()?'Scan':'')+(MATS[S.mat][0]+(MATS[S.mor.to]&&S.mor.to!==S.mat?MATS[S.mor.to][0]:'')).normalize('NFD').replace(/[^A-Za-z]/g,'')+'_'+(S.nb||1)};
-$('mto').innerHTML='<button data-v="">Aucune</button><button data-v="self">Même matière</button>'+Object.keys(MATS).map(k=>`<button data-m data-v="${k}" aria-label="${MATS[k][0]}" title="${MATS[k][0]}"></button>`).join('');
+$('mto').innerHTML=Object.keys(MATS).map((k,i)=>(i===0?'<button data-v="">Aucune</button>':i===7?'<button data-v="self">Identique</button>':'')+`<button data-m data-v="${k}" aria-label="${MATS[k][0]}" title="${MATS[k][0]}"></button>`).join('');
 $('mto').querySelectorAll('[data-m]').forEach(b=>{const m=MATS[b.dataset.v];b.style.backgroundImage=`url(${texture(88,m[5],m[6],b.dataset.v).toDataURL()})`});
 const mgo=()=>{audio();S.ref=null;labels();autoName();if(P().morph?.mat)say('Calcul de la métamorphose…');hit().then(()=>{if(modes.length)say(S.tool==='hit'?tip():'Forme prête.')});save()};
 $('tmat').innerHTML=Object.keys(MATS).map(k=>`<option value="${k}">${MATS[k][0]}</option>`).join('');
@@ -316,7 +336,6 @@ $('vary').onclick=()=>{const h=snap(),d=a=>rr(-a,a),cl=(v,a,b)=>Math.max(a,Math.
 /* scanner */
 const leave=()=>{$('size').value=46;if(val('hard')>95)$('hard').value=62};
 $('src').innerHTML=Object.keys(MATS).filter(k=>k!=='peau'&&k!=='mylar').map(k=>`<option value="${k}">${MATS[k][0]}</option>`).join('');
-$('sco').onclick=()=>{const h=$('scp').hidden;$('scp').hidden=!h;$('sco').setAttribute('aria-expanded',h)};
 $('src').onchange=()=>{if(!SC())return;S.scan={...S.scan,src:$('src').value};S.mat=S.scan.src;paint();autoName();labels();skin();model(0,true)};
 const BAD={silence:'Rien entendu. Rapproche l’objet et recommence.',court:'Le son est trop court. Laisse l’objet résonner sans le tenir.',rien:'Aucune résonance trouvée. Essaie un objet plus sonore.',flou:'Trop de bruit, aucune résonance nette. Essaie dans un endroit plus calme.'};
 let scanning=false;
@@ -325,7 +344,7 @@ async function digest(ab){if(scanning||busy)return;scanning=true;$('sci').textCo
  const n=Math.min(b.length,44100*30),ch=i=>b.getChannelData(i).slice(0,n),d=await call({op:'scan',L:ch(0),R:b.numberOfChannels>1?ch(1):null});scanning=false;
  if(d.error){$('sci').textContent=BAD[d.error]||'L’analyse a échoué. Essaie un autre enregistrement.';return}
  hist.push(snap());S.scan={src:d.src,modes:d.modes,res:d.res,len:d.len};S.vol='scan';S.mat=d.src;S.h3=null;S.mor={...S.mor,to:''};$('size').value=50;$('hard').value=100;$('sus').value=0;S.seg.gesture='frapper';press($('gesture'),$('gesture').querySelector('[data-v=frapper]'));press($('vol'),null);paint();autoName();labels();tool('hit');
- $('sci').textContent=`${d.modes.length} résonances trouvées. L’objet s’éteint comme ${{acier:'de l’acier',alu:'de l’alu',ardoise:'de l’ardoise',epicea:'de l’épicéa'}[d.src]||(['ceramique','glace'].includes(d.src)?'de la ':'du ')+MATS[d.src][0].toLowerCase()} : corrige ci-dessous si besoin, puis choisis une autre matière plus bas.`;await model(1,true)}
+ $('sci').textContent=`${d.modes.length} résonances trouvées. L’objet s’éteint comme ${{acier:'de l’acier',alu:'de l’alu',ardoise:'de l’ardoise',epicea:'de l’épicéa'}[d.src]||(['ceramique','glace'].includes(d.src)?'de la ':'du ')+MATS[d.src][0].toLowerCase()} : corrige ci-dessous si besoin, puis ferme et choisis une autre matière.`;await model(1,true)}
 $('opn').onclick=()=>{audio();$('scf').click()};
 if(window.NATIF)$('suite').textContent='Ensuite : le dossier est déjà prêt, sans zip à extraire. Copie-le en entier de Téléchargements vers la clé USB ou la carte SD de la MPC, puis charge le fichier .xpm depuis son navigateur.';
 $('scf').onchange=async()=>{const f=$('scf').files[0];if(!f)return;const a=await f.arrayBuffer();$('scf').value='';digest(a)};
@@ -364,8 +383,8 @@ const IDS=['size','thick','rel','cav','gli','snr','hard','sus','mst','mdu','msz'
 let lt;function save(){clearTimeout(lt);lt=setTimeout(()=>{try{localStorage.setItem('forme-matiere',JSON.stringify(dump()))}catch{}},400)}
 window.claude?.hot?.snapshot?.(dump);
 function start(d){if(!d?.ops){try{d=JSON.parse(localStorage.getItem('forme-matiere'))}catch{}}if(d?.ops&&MATS[d.mat]&&!(d.vol==='scan'&&!d.scan?.modes)){S={...S,...d,tool:'hit',ref:null};S.tou||={to:'',mat:'acier'};auto=d.auto!==false;for(const i of IDS)if(S.v?.[i]!=null)$(i).value=S.v[i];if(S.seg.gesture==='son'&&!S.inp?.preset){S.seg={...S.seg,gesture:'frapper'};S.inp=null}else if(S.inp&&!S.inp.preset)S.inp=null;if(S.inp?.preset){inId=1;call({op:'input',preset:S.inp.preset})}press($('vol'),$('vol').querySelector(`[data-v=${S.vol}]`));for(const i of['gesture','mic'])press($(i),$(i).querySelector(`[data-v=${S.seg[i]}]`))}
- paint();autoName();labels();keys();fit();new ResizeObserver(fit).observe(cv);model(1,'mute')}
+ tab('forme');paint();autoName();labels();keys();fit();new ResizeObserver(fit).observe(cv);model(1,'mute')}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }</script>
-<style>@media(min-width:900px){main{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:100vh}#cv{max-height:66vh}#pre,#mat{flex-wrap:wrap}}</style>
+<style>@media(min-width:900px){main{grid-template:"top top" 56px "view tabs" 60px "view panel" 300px "view ." minmax(0,1fr) "msg ." 32px/minmax(0,1.2fr) minmax(0,1fr)}}</style>
 </body></html>

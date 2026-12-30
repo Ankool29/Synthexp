@@ -123,6 +123,7 @@ public class MainActivity extends Activity {
         r.onReceiveValue(res == RESULT_OK && d != null && d.getData() != null ? new Uri[]{d.getData()} : null);
     }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); web.saveState(b); }
-    @Override public void onBackPressed() { moveTaskToBack(true); }
+    // Retour : ferme la fenêtre ouverte dans la page, sinon met l'application en arrière-plan.
+    @Override public void onBackPressed() { web.evaluateJavascript("!!(window.__retour&&__retour())", v -> { if (!"true".equals(v)) moveTaskToBack(true); }); }
     @Override protected void onDestroy() { cadre.removeAllViews(); web.destroy(); super.onDestroy(); }
 }
