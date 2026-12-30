@@ -364,7 +364,7 @@ function modeBank3(s, mat, P, scale) {
     const kl = w*L/AIR_C, c = [0,0,0,0]; let sn = 0, st = 0; for (let i = 0; i < n; i++) { const v = un(i); sn += v*v*s.aw[i]; st += (ph[q+3*i]**2+ph[q+3*i+1]**2+ph[q+3*i+2]**2)*s.aw[i]; }
     if (P.mic === 'contact') { c[0] = un(a0)*a; c[2] = un(b0)*a; } else for (let e = 0; e < 2; e++) { let re = 0, im = 0; const r = ears[e]; for (let i = 0; i < n; i++) { const g = s.aw[i]*un(i)/r[i], t = kl*r[i]; re += g*Math.cos(t); im += g*Math.sin(t); } c[2*e] = re*a*w; c[2*e+1] = im*a*w; }
     const x = fc ? f/fc : 1e3, rad = x*x/(1+x*x)*(kl*kl/(1+kl*kl)), loss = s.shell ? rad*sn/st/(mat.rho*h) : rad*sn/(2*mat.rho*L), sg = (mat.a0+Math.PI*f*mat.eta+AIR_RHO*AIR_C*loss)/(P.sus||1);
-    const wt = w*P.contact/2, u = wt/(Math.PI/2), F = Math.abs(1-u*u) < 1e-3 ? Math.PI/4 : Math.abs(Math.cos(wt)/(1-u*u)); out.push({k, f, sg, c, amp:Math.hypot(...c)*F}); }
+    const wt = w*P.contact/2, u = wt/(Math.PI/2), F = Math.abs(1-u*u) < 1e-3 ? Math.PI/4 : Math.abs(Math.cos(wt)/(1-u*u)); out.push({k, f, sg, c, a, r:c.map(v => a ? v/a : 0), amp:Math.hypot(...c)*F}); }
   return out;
 }
 
@@ -423,7 +423,7 @@ function nearNodes(mesh, x, y, c) { const o = []; for (let i = 0; i < mesh.X.len
 function skinHit({mesh, cache}, mat, P, scale) {
   const hit = nearNodes(mesh, P.hx, P.hy, 6), out = [];
   for (const [id,m] of cache.modes.entries()) { const w = m.w*scale, f = w/(2*Math.PI); if (f > 19000) continue; let a = 0; for (const [c,i] of hit) a += c*cache.phi[m.o+i]; a /= m.s; const c = m.c.map(v => v*a);
-    const sg = (2+mat.a0*.5+Math.PI*f*mat.eta*.35+m.rad*scale)/(P.sus||1), wt = w*P.contact/2, u = wt/(Math.PI/2), F = Math.abs(1-u*u) < 1e-3 ? Math.PI/4 : Math.abs(Math.cos(wt)/(1-u*u)); out.push({k:m.k, id, f, sg, c, amp:Math.hypot(...c)*F}); }
+    const sg = (2+mat.a0*.5+Math.PI*f*mat.eta*.35+m.rad*scale)/(P.sus||1), wt = w*P.contact/2, u = wt/(Math.PI/2), F = Math.abs(1-u*u) < 1e-3 ? Math.PI/4 : Math.abs(Math.cos(wt)/(1-u*u)); out.push({k:m.k, id, f, sg, c, a:a*Math.sqrt(m.s), r:m.c.map(v => v/Math.sqrt(m.s)), amp:Math.hypot(...c)*F}); }
   return out.sort((a,b) => a.f-b.f);
 }
 
@@ -499,7 +499,7 @@ function scan(L, R) {
 }
 const scanSpeed = (sc, mat, P, scale) => scale/P.size*Math.sqrt(mat.E1/mat.rho/(MATERIALS[sc.src].E1/MATERIALS[sc.src].rho));
 function modeBankScan(sc, mat, P, scale) { // même objet, autre matière ou autre taille ; P.size : 1 = taille réelle
-  const s = scanSpeed(sc, mat, P, scale), src = MATERIALS[sc.src], out = []; sc.modes.forEach(([f0,g0,...c],k) => { const f = f0*s; if (f > 19000) return; const w = 2*Math.PI*f, wt = w*P.contact/2, u = wt/(Math.PI/2), F = Math.abs(1-u*u) < 1e-3 ? Math.PI/4 : Math.abs(Math.cos(wt)/(1-u*u)); out.push({k, f, sg:g0*lossOf(mat,f)/lossOf(src,f0)/(P.sus||1), c, amp:Math.hypot(...c)*F}); }); return out; }
+  const s = scanSpeed(sc, mat, P, scale), src = MATERIALS[sc.src], out = []; sc.modes.forEach(([f0,g0,...c],k) => { const f = f0*s; if (f > 19000) return; const w = 2*Math.PI*f, wt = w*P.contact/2, u = wt/(Math.PI/2), F = Math.abs(1-u*u) < 1e-3 ? Math.PI/4 : Math.abs(Math.cos(wt)/(1-u*u)); out.push({k, f, sg:g0*lossOf(mat,f)/lossOf(src,f0)/(P.sus||1), c, a:1, r:c, amp:Math.hypot(...c)*F}); }); return out; }
 function addAttack(L, R, res, rate, g) { for (let i = 0; i < L.length; i++) { const x = i*rate, j = Math.floor(x); if (j+1 >= res.length) break; const v = g*(res[j]+(res[j+1]-res[j])*(x-j))/32767; L[i] += v; R[i] += v; } }
 
 /* ---------- la forme comme effet ----------
@@ -548,9 +548,61 @@ function modeBank(model, mat, P, scale) {
     const x = f/fc, rad = x*x/(1+x*x)*(kl*kl/(1+kl*kl));
     const sg = (mat.a0+Math.PI*f*mat.eta+AIR_RHO*AIR_C*rad/(mat.rho*h))/(P.sus||1);
     const wt = w*P.contact/2, u = wt/(Math.PI/2), F = Math.abs(1-u*u) < 1e-3 ? Math.PI/4 : Math.abs(Math.cos(wt)/(1-u*u));
-    out.push({k, f, sg, c, amp:Math.hypot(c[0],c[1],c[2],c[3])*F});
+    out.push({k, f, sg, c, a, r:c.map(v => a ? v/a : 0), amp:Math.hypot(c[0],c[1],c[2],c[3])*F});
   }
   return out;
+}
+
+/* ---------- les objets qui se touchent ----------
+   P.touch : {type 'billes'|'chaine'|'butee'|'second', n, mass, free, mat, size}. La masse de l'objet vaut 1.
+   Chaque contact est un choc bref : la vitesse relative s'inverse avec une perte (restitution), l'impulsion se partage selon les masses.
+   Aucun choc ne peut créer d'énergie, donc le calcul reste stable. La dureté filtre les modes trop rapides pour le contact. */
+const TOUCHERS = {acier:[4e-5,.8], bronze:[5e-5,.75], alu:[5e-5,.7], verre:[4.5e-5,.85], ceramique:[5e-5,.75], granit:[6e-5,.65], ardoise:[7e-5,.55], glace:[9e-5,.5], palissandre:[1.6e-4,.55], epicea:[2.4e-4,.45], plexi:[1.8e-4,.6], peau:[6e-4,.35], mylar:[4e-4,.4], caoutchouc:[1.3e-3,.45]};
+function shapeOf(model, m) { // participation brute d'un mode en chaque nœud, et sa norme (masse modale)
+  if (model.scan) { const h = i => { const v = Math.sin((m.k+1)*12.9898+i*78.233)*43758.5453; return (v-Math.floor(v))*6.2832; }; return {at:i => i < 0 ? 1 : Math.SQRT2*Math.sin(h(i)), nrm:1}; }
+  let n, at, w, sq; if (model.vol) { const s = model.vol, q = m.k*s.n*3, p = s.phi, N = s.N; n = s.n; w = s.aw; at = i => p[q+3*i]*N[3*i]+p[q+3*i+1]*N[3*i+1]+p[q+3*i+2]*N[3*i+2]; sq = i => p[q+3*i]**2+p[q+3*i+1]**2+p[q+3*i+2]**2; }
+  else if (model.sol.skin) { const c = model.cache.modes[m.id], p = model.cache.phi, g = 1/Math.sqrt(c.s); n = model.sol.n; w = model.sol.m; at = i => p[c.o+i]*g; sq = i => at(i)**2; }
+  else { const p = model.sol.phi, o = m.k*model.sol.n; n = model.sol.n; w = model.sol.m; at = i => p[o+i]; sq = i => p[o+i]**2; }
+  let a = 0, b = 0; for (let i = 0; i < n; i++) { a += w[i]*sq(i); b += w[i]; } return {at, nrm:Math.sqrt(a/b)||1}; }
+function touchPoints(model, type, n) { if (model.scan) return Array.from({length:n}, (_,i) => i+1);
+  const v = model.vol, X = i => v ? v.P[3*i] : model.mesh.X[i], Y = i => v ? v.P[3*i+1] : model.mesh.Y[i], N = v ? v.n : model.sol.n; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < N; i++) { x0 = Math.min(x0,X(i)); x1 = Math.max(x1,X(i)); y0 = Math.min(y0,Y(i)); y1 = Math.max(y1,Y(i)); }
+  const S = Math.max(x1-x0,y1-y0), out = []; for (let j = 0; j < n; j++) { const t = (j+.5)/n, a = j*2.39996, r = Math.sqrt(t)*.44; const [tx,ty] = type === 'chaine' ? [x0+(x1-x0)*(.12+.76*t), (y0+y1)/2+S*.09*Math.sin(t*5)] : n === 1 ? [(x0+x1)/2+S*.17,(y0+y1)/2+S*.1] : [(x0+x1)/2+(x1-x0)*r*Math.cos(a), (y0+y1)/2+(y1-y0)*r*Math.sin(a)];
+    let b = 0, bd = 1e9; for (let i = 0; i < N; i++) { const d = (X(i)-tx)**2+(Y(i)-ty)**2-(v ? v.P[3*i+2]*.02*S : 0); if (d < bd) { bd = d; b = i; } } out.push(b); } return out; }
+function touchSetup(model, mat, P, scale, bank, mo) {
+  const T = P.touch, [tc,e0] = TOUCHERS[T.mat], [ta,ea] = TOUCHERS[Object.keys(MATERIALS).find(k => MATERIALS[k] === mat)] || [tc,e0], tq = (tc+ta*.5)*Math.cbrt(1/scale), e = Math.sqrt(e0*ea)*(T.type === 'chaine' ? .45 : T.type === 'butee' ? .75 : 1), pts = touchPoints(model, T.type, T.n);
+  const side = (mod, bk) => { const top = Math.max(...bk.map(m => m.amp)), use = bk.filter(m => m.f > 20).sort((a,b) => b.amp-a.amp).slice(0,110), M = use.length, pn = mod === model ? pts : touchPoints(mod, T.type, T.n), phi = pn.map(() => new Float64Array(M)), a = new Float64Array(M), r = [];
+    use.forEach((m,k) => { const s = shapeOf(mod, m), F = 1/(1+(2*Math.PI*m.f*tq/3)**2), lim = v => Math.max(-6,Math.min(6,v/s.nrm)); a[k] = lim(m.a); r.push(m.r.map(v => v*s.nrm)); pn.forEach((p,j) => { phi[j][k] = lim(s.at(p))*F; }); });
+    return {M, use, phi, a, r, X:new Float64Array(M), Y:new Float64Array(M), W:phi.map(p => { let s = 0; for (const v of p) s += v*v; return s; })}; };
+  const A = side(model, bank); let B = null, m2 = 0;
+  if (T.type === 'second') { const mb = MATERIALS[T.mat], other = mb === mat ? model : model.alt(T.mat), bb = modeBank(other, mb, model.scan ? P : P, scale/T.size); if (bb.length) B = side(other, bb); m2 = Math.min(20,mb.rho/mat.rho*T.size**3); }
+  return {T, A, B, e, pts, m2, pairs:mo && new Map(mo.pairs.map(p => [p.i,p]))}; }
+function renderTouch(S, P, L, R, ex, ne) {
+  const {T, A, B, e, m2} = S, n = L.length, J = T.n, H = 1/SR, M = P.morph && S.pairs ? P.morph : null, cur = M && morphCurve(M, n), g = T.type === 'second' ? 1.5+40*(1-T.free)**2 : (T.type === 'chaine' ? 6 : 2.5)+60*(1-T.free)**3;
+  const rot = (s,k,f,sg) => { const r = Math.exp(-sg/SR), w = 2*Math.PI*f/SR; s.ca[k] = r*Math.cos(w); s.sa[k] = r*Math.sin(w); s.iw[k] = 1/(2*Math.PI*f); };
+  for (const s of [A,B]) if (s) { s.ca = new Float64Array(s.M); s.sa = new Float64Array(s.M); s.iw = new Float64Array(s.M); s.rr = [0,1,2,3].map(c => Float64Array.from(s.r, v => v[c])); s.use.forEach((m,k) => rot(s,k,m.f,m.sg)); }
+  // force du geste : la surface atteint 1 m/s au plus vif
+  let V = 1; { const K = Math.min(A.M,24), x = new Float64Array(K), y = new Float64Array(K); let pk = 1e-12; const N = Math.min(n, ne+2000); for (let i = 0; i < N; i++) { let v = 0; for (let k = 0; k < K; k++) { const t = A.ca[k]*x[k]-A.sa[k]*y[k]+(i < ne ? ex[i]*A.a[k] : 0); y[k] = A.sa[k]*x[k]+A.ca[k]*y[k]; x[k] = t; v += A.phi[0][k]*t; } v = Math.abs(v); if (v > pk) pk = v; } V = Math.min(1e6, 1/pk); if (P.gesture !== 'frapper') V *= .6; }
+  const fixed = T.type === 'butee', one = T.type === 'second', im = fixed ? 0 : one ? 1/m2 : J/T.mass, gap = fixed ? 2e-6*400**T.free : 0, z = new Float64Array(J).fill(gap), v = new Float64Array(J), bd = new Float64Array(J).fill(1e9); let dirty = true, z2 = 0, v2 = 0, hits = 0, lp = [0,0], hp = [0,0], quiet = 0, peak = 0;
+  const {X,Y,ca,sa,iw,a} = A, lost = new Float64Array(A.M); let ga = new Float64Array(A.M).fill(1), reach = 0, evi = 0; const dot = (p,q,w,N) => { let s = 0; if (w) for (let k = 0; k < N; k++) s += p[k]*q[k]*w[k]; else for (let k = 0; k < N; k++) s += p[k]*q[k]; return s; };
+  for (let i = 0; i < n; i++) {
+    if (i%BLK === 0) { dirty = true; const b = i/BLK;
+      if (M) { const p = cur.pos[b], q = cur.brk[b]; reach = Math.max(reach,p); for (let k = 0; k < A.M; k++) { const m = S.pairs.get(midOf(A.use[k])); if (!m) continue; const h = Math.sin((m.i+1)*91.7)*.5+.5, sg = m.s0*Math.exp(Math.log(m.s1/m.s0)*p), f = Math.min(20000,m.f0*Math.exp(Math.log(m.f1/m.f0)*p)*(1-M.crack*(.04+.3*h)*q)); rot(A,k,f,sg*(1+5*M.crack*q));
+          for (let c = 0; c < 4; c++) A.rr[c][k] = f > 19500 ? 0 : A.r[k][c]+(m.r1[c]*(A.r[k][c] ? A.r[k][c]/(m.r0[c]||1e30) : 0)-A.r[k][c])*p;
+          if (P.gesture === 'frapper') { const up = m.s1 < m.s0; lost[k] += (sg-Math.min(m.s0,m.s1))*BLK/SR; const l = Math.min(2.5,lost[k]), G = Math.exp(Math.max(0,l-Math.min(l*(up ? 1-p : p)**2, up || M.loop ? 3.2/(reach+.001) : 1e9))), u = G/ga[k]; ga[k] = G; X[k] *= u; Y[k] *= u; } }
+        while (evi < cur.ev.length && cur.ev[evi].b <= b) { const E = cur.ev[evi++]; for (let k = 0; k < A.M; k++) X[k] += .25*M.crack*E.v*Math.sin(E.seed*.137+k*3.7+k*k*.61)*A.use[k].amp/A.use[0].amp; } } }
+    let l = 0, r = 0; const u = i < ne ? ex[i]*V : 0, [c0,c1,c2,c3] = A.rr;
+    for (let k = 0; k < A.M; k++) { const t = ca[k]*X[k]-sa[k]*Y[k]+u*a[k], y = sa[k]*X[k]+ca[k]*Y[k]; X[k] = t; Y[k] = y; l += c0[k]*y+c1[k]*t; r += c2[k]*y+c3[k]*t; }
+    if (one && B) { const {X:x,Y:yy,ca:c,sa:s,rr:[d0,d1,d2,d3]} = B; for (let k = 0; k < B.M; k++) { const t = c[k]*x[k]-s[k]*yy[k], y = s[k]*x[k]+c[k]*yy[k]; x[k] = t; yy[k] = y; l += d0[k]*y+d1[k]*t; r += d2[k]*y+d3[k]*t; } v2 -= g*H; z2 += v2*H; }
+    if (dirty) { for (let j = 0; j < J; j++) { let s = 0; const p = A.phi[j]; for (let k = 0; k < A.M; k++) s += Math.abs(p[k])*Math.sqrt(X[k]*X[k]+Y[k]*Y[k])*iw[k]; if (one && B) { const q = B.phi[j]; for (let k = 0; k < B.M; k++) s += Math.abs(q[k])*Math.sqrt(B.X[k]**2+B.Y[k]**2)*B.iw[k]; } bd[j] = s*1.05+Math.abs(u)*BLK*H*8+1e-9; } dirty = false; }
+    for (let j = 0; j < J; j++) { if (!fixed && !one) { v[j] -= g*H; z[j] += v[j]*H; } const zj = one ? z2 : z[j]; if (zj > bd[j]) continue;
+      const p = A.phi[j], h = dot(p,Y,iw,A.M)-(one && B ? dot(B.phi[j],B.Y,B.iw,B.M) : 0); if (h <= zj) continue;
+      const vb = one ? v2+(B ? dot(B.phi[j],B.X,null,B.M) : 0) : v[j], rel = vb-dot(p,X,null,A.M);
+      if (rel < 0) { const c = rel > -.012 ? 0 : e, q = -(1+c)*rel/(im+A.W[j]+(one && B ? B.W[j]/m2 : 0)); for (let k = 0; k < A.M; k++) X[k] -= q*p[k]; if (one) { v2 += q*im; if (B) for (let k = 0; k < B.M; k++) B.X[k] += q*im*B.phi[j][k]; } else v[j] += q*im; if (rel < -.012) { hits++; dirty = true; } }
+      if (!fixed && !one) z[j] = h; }
+    // retire l'appui permanent des objets posés
+    hp[0] += .003*(l-hp[0]); hp[1] += .003*(r-hp[1]); L[i] = l-hp[0]; R[i] = r-hp[1]; const o = Math.abs(L[i])+Math.abs(R[i]); if (o > peak) peak = o; quiet = i > ne && o < peak*1e-5 ? quiet+1 : 0; if (quiet > 6000 && !(M && i < (M.t0+M.dur)*SR)) break;
+  }
+  S.hits = hits;
 }
 
 /* ---------- métamorphose ----------
@@ -567,7 +619,7 @@ function morphBank(model, mat, P, scale, A) {
   const a = new Map(A.map(m => [midOf(m),m])), b = new Map(B.map(m => [midOf(m),m])), rt = []; for (const [i,m] of a) if (b.has(i)) rt.push(b.get(i).f/m.f); rt.sort((x,y) => x-y);
   const q = rt.length ? rt[rt.length>>1] : 1, top = b => b.reduce((v,m) => Math.max(v,m.amp), 1e-30), lev = top(A)/top(B), pairs = [];
   for (const i of new Set([...a.keys(),...b.keys()])) { const x = a.get(i), y = b.get(i), z = [0,0,0,0];
-    const u = x || {f:y.f/q, sg:y.sg, c:z, amp:0}, v = y || {f:x.f*q, sg:x.sg, c:z, amp:0}, g = lev*Math.sqrt(Math.min(8,u.f/v.f)); pairs.push({i, f0:u.f, f1:v.f, s0:u.sg, s1:v.sg, c0:u.c, c1:v.c.map(t => t*g), amp:Math.max(u.amp,v.amp*g), hard:Math.sqrt((u.amp+v.amp)/(Math.hypot(...u.c)+Math.hypot(...v.c)||1))}); }
+    const u = x || {f:y.f/q, sg:y.sg, c:z, amp:0}, v = y || {f:x.f*q, sg:x.sg, c:z, amp:0}, g = lev*Math.sqrt(Math.min(8,u.f/v.f)); pairs.push({i, f0:u.f, f1:v.f, s0:u.sg, s1:v.sg, c0:u.c, c1:v.c.map(t => t*g), r0:u.r||z, r1:(v.r||z).map(t => t*g), amp:Math.max(u.amp,v.amp*g), hard:Math.sqrt((u.amp+v.amp)/(Math.hypot(...u.c)+Math.hypot(...v.c)||1))}); }
   return {pairs, to:find(B).f};
 }
 const BLK = 16;
@@ -595,7 +647,8 @@ function synth(model, mat, P, scale, seconds) {
   if (P.gesture === 'son') { if (!INPUT) P = {...P, gesture:'frapper'}; else if (!P.kg) seconds = INPUT.m.length/SR+Math.min(4,1.5+2*P.sus); }
   if (model.scan && P.gesture === 'frapper') P = {...P, att:{res:model.scan.res, rate:scanSpeed(model.scan, mat, P, scale), g:1/(1+(P.contact/.0003)**2)}};
   const bank = modeBank(model, mat, P, scale), mo = P.morph && bank.length ? morphBank(model, mat, P, scale, bank) : null;
-  return {bank, to:mo && mo.to, s:bank.length ? render(bank, P, seconds, mo) : null};
+  const tc = P.touch && bank.length ? touchSetup(model, mat, P, scale, bank, mo) : null, s = bank.length ? render(bank, P, seconds, mo, tc) : null;
+  return {bank, to:mo && mo.to, s, pts:tc && tc.pts, hits:tc && tc.hits};
 }
 
 // Mode entendu comme la note : le plus grave parmi ceux qui dominent
@@ -604,7 +657,7 @@ function pitchMode(b) {
   const i = s.findIndex(v => v > .3*best); return Math.max(0,i);
 }
 
-function render(bank, P, seconds, mo) {
+function render(bank, P, seconds, mo, tc) {
   const n = Math.round(seconds*SR), L = new Float32Array(n), R = new Float32Array(n);
   const nc = Math.max(2, Math.round(P.contact*SR)); let ex;
   if (P.gesture === 'son') ex = drive(P.contact);
@@ -612,7 +665,8 @@ function render(bank, P, seconds, mo) {
     for (let i = 0; i < len; i++) { s = (s*16807)%2147483647; y = y*g+(1-g)*(s/1073741823.5-1); z += (y-z)*.5; const t = i/len; ex[i] = z*Math.pow(Math.sin(Math.PI*Math.pow(t,.7)),1.5); } }
   else { ex = new Float64Array(nc); for (let i = 0; i < nc; i++) ex[i] = Math.sin(Math.PI*(i+.5)/nc)*Math.PI/(2*nc); }
   const ne = Math.min(n, ex.length); let peak = 0; for (const m of bank) if (m.amp > peak) peak = m.amp;
-  if (mo) renderMorph(mo, P, L, R, ex, ne);
+  if (tc) renderTouch(tc, P, L, R, ex, ne);
+  else if (mo) renderMorph(mo, P, L, R, ex, ne);
   else for (const m of bank) {
     if (m.amp < peak*1e-4) continue;
     const r = Math.exp(-m.sg/SR), a = r*Math.cos(2*Math.PI*m.f/SR), b = r*Math.sin(2*Math.PI*m.f/SR), [c0,c1,c2,c3] = m.c;
@@ -702,9 +756,9 @@ if (typeof WorkerGlobalScope !== 'undefined') {
       return postMessage({id:d.id, X:mesh.X, Y:mesh.Y, T:mesh.T, size:mesh.size, loops:mesh.loops, skin, phi:model.sol.phi, n:model.sol.n, nm:model.sol.nm});
     }
     if (!model) return postMessage({id:d.id, empty:true});
-    if (d.op === 'hit') { const {bank:b, s, to} = synth(model, mat, d.P, d.scale || 1, d.seconds);
+    if (d.op === 'hit') { const {bank:b, s, to, pts, hits} = synth(model, mat, d.P, d.scale || 1, d.seconds);
       if (!b.length) return postMessage({id:d.id, silent:true});
-      return postMessage({id:d.id, s, to, pitch:pitchMode(b), modes:b.map(m => ({k:m.k, f:m.f, sg:m.sg, amp:m.amp}))}, [s[0].buffer, s[1].buffer]); }
+      return postMessage({id:d.id, s, to, hits, pts:pts && model.mesh ? pts.map(i => [model.mesh.X[i],model.mesh.Y[i]]) : null, pitch:pitchMode(b), modes:b.map(m => ({k:m.k, f:m.f, sg:m.sg, amp:m.amp}))}, [s[0].buffer, s[1].buffer]); }
     if (d.op === 'export') { const files = keygroup(model, mat, d.P, d.refF, d.O, p => postMessage({id:d.id, progress:p}));
       return postMessage({id:d.id, zip:new Blob(zipParts(files), {type:'application/zip'}), count:files.length-1}); }
     if (d.op === 'wav') { return postMessage({id:d.id, wav:new Blob([wav(synth(model, mat, d.P, 1, d.seconds).s, d.root)], {type:'audio/wav'})}); }

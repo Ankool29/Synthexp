@@ -26,6 +26,7 @@ A('shell','screencap','-p','/sdcard/e.png');A('pull','/sdcard/e.png','ecran-1.pn
 ok('micro',js("navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{const t=s.getTracks().length;s.getTracks().forEach(x=>x.stop());return t})"))
 ok('volume',js("(async()=>{%s document.querySelector('#vol [data-v=bombe]').click();await d(1500);return await att(()=>/tourner/.test($('msg').textContent),120)&&!$('gl').hidden})()"%att));time.sleep(3)
 A('shell','screencap','-p','/sdcard/e.png');A('pull','/sdcard/e.png','ecran-2.png')
+ok('billes',js("(async()=>{%s document.querySelector('#tto [data-v=billes]').click();return await att(()=>/Touche/.test($('msg').textContent),90)&&!$('tbody').hidden})()"%att))
 ok('export',js("(async()=>{%s $('sec').value='2';$('step').value='12';$('go').click();await att(()=>/enregistré,|échoué/.test($('est').textContent),180);return /enregistré,/.test($('est').textContent)&&$('est').textContent})()"%att))
 f=A('shell','find','/sdcard/Download','-type','f');print(f);ok('fichiers','.xpm' in f and f.count('.WAV')==10)
 ok('wav',js("(async()=>{%s await d(500);$('one').click();return await att(()=>/\\.wav enregistré/.test($('est').textContent),60)&&$('est').textContent})()"%att))
